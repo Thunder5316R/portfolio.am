@@ -27,7 +27,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
   <!-- Bootstrap 5 -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <!-- Bootstrap icons + Devicons -->
@@ -51,10 +51,6 @@
   <canvas id="webgl"></canvas>
   <div class="noise"></div>
 
-  <!-- Custom cursor -->
-  <div class="cursor-dot"></div>
-  <div class="cursor-ring"></div>
-
   <!-- NAV -->
   <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
     <div class="container">
@@ -64,14 +60,20 @@
       </button>
       <div class="collapse navbar-collapse" id="navMenu">
         <ul class="navbar-nav mx-auto">
-          <li class="nav-item"><a class="nav-link" href="#about"><span class="mono">01</span> About</a></li>
-          <li class="nav-item"><a class="nav-link" href="#skills"><span class="mono">02</span> Skills</a></li>
-          <li class="nav-item"><a class="nav-link" href="#services"><span class="mono">03</span> Services</a></li>
-          <li class="nav-item"><a class="nav-link" href="#projects"><span class="mono">04</span> Projects</a></li>
-          <li class="nav-item"><a class="nav-link" href="#journey"><span class="mono">05</span> Journey</a></li>
-          <li class="nav-item"><a class="nav-link" href="#contact"><span class="mono">06</span> Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="#about"><span class="mono">01</span> <span data-i18n="about">About</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#skills"><span class="mono">02</span> <span data-i18n="skills">Skills</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#services"><span class="mono">03</span> <span data-i18n="services">Services</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#projects"><span class="mono">04</span> <span data-i18n="projects">Projects</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#journey"><span class="mono">05</span> <span data-i18n="journey">Journey</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="#contact"><span class="mono">06</span> <span data-i18n="contact">Contact</span></a></li>
         </ul>
-        <a href="#contact" class="btn btn-accent btn-sm">Hire me <i class="bi bi-arrow-up-right"></i></a>
+        <div class="nav-tools">
+          <div class="lang-toggle mono" role="group" aria-label="Interface language">
+            <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+            <button type="button" data-lang="bn" aria-pressed="false" lang="bn">বাং</button>
+          </div>
+          <a href="#contact" class="btn btn-accent btn-sm"><span data-i18n="hire">Hire me</span> <i class="bi bi-arrow-up-right"></i></a>
+        </div>
       </div>
     </div>
   </nav>
@@ -92,23 +94,35 @@
               <span class="line"><span class="reveal-word">Mowla<span class="accent">.</span></span></span>
             </h1>
             <h2 class="hero-sub reveal-hero">
-              I build <span class="typed accent" id="typed">full stack web apps</span><span class="caret">|</span>
+              I build <span class="typed accent" id="typed">full stack web apps</span><span class="caret" id="typedCaret">|</span>
             </h2>
+            <div class="term reveal-hero" id="routeTerm" tabindex="0" aria-label="Routes from real projects — hover to pause">
+              <div class="term-bar mono">
+                <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="term-file" id="termFile">routes/web.php</span>
+                <span class="term-proj" id="termProj">blood-bank</span>
+              </div>
+              <pre class="term-body mono"><code><span class="term-prompt">›</span> <span id="termRoute"></span><span class="term-caret" id="termCaret" aria-hidden="true"></span>
+<span class="term-note" id="termNote"></span></code></pre>
+            </div>
             <p class="hero-lead reveal-hero">
               Full Stack Web Developer from Noakhali, Bangladesh — building fast, clean and
               reliable web apps with Laravel, PHP, MySQL and modern JavaScript.
             </p>
             <div class="d-flex flex-wrap gap-3 reveal-hero">
-              <a href="#projects" class="btn btn-accent btn-lg magnetic">View my work <i class="bi bi-arrow-down-right"></i></a>
-              <a href="#contact" class="btn btn-ghost btn-lg magnetic">Let's talk</a>
+              <a href="#projects" class="btn btn-accent btn-lg magnetic"><span data-i18n="work">View my work</span> <i class="bi bi-arrow-down-right"></i></a>
+              <a href="#contact" class="btn btn-ghost btn-lg magnetic" data-i18n="talk">Let's talk</a>
             </div>
           </div>
         </div>
       </div>
       <div class="hero-meta container">
-        <div class="mono"><i class="bi bi-geo-alt"></i> Noakhali, BD</div>
+        <div class="mono geo" title="Maijdee, Noakhali, Bangladesh">
+          <svg class="geo-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 0.5v4M12 19.5v4M0.5 12h4M19.5 12h4"/></svg>
+          <span class="geo-coord">22.83° N · 91.10° E</span><span class="geo-place">Maijdee, Noakhali</span>
+        </div>
         <div class="mono scroll-hint">Scroll <span class="scroll-line"></span></div>
-        <div class="mono d-none d-md-block"><span id="localTime">--:--</span> GMT+6</div>
+        <div class="mono d-none d-md-block"><span id="localTime">--:--</span> Dhaka · GMT+6</div>
       </div>
     </section>
 
@@ -164,10 +178,10 @@
         </div>
 
         <div class="row g-3 stats">
-          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num" data-count="1">0</span><span class="accent">+</span><p>Year of professional experience</p></div></div>
-          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num" data-count="3.70" data-decimals="2">0</span><p>Diploma CGPA (out of 4.00)</p></div></div>
-          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num" data-count="2">0</span><p>NSDA government certifications</p></div></div>
-          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num" data-count="3">0</span><p>Competition awards</p></div></div>
+          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num"><b data-count="1">1</b><em>+ yr</em></span><p>Professional experience</p></div></div>
+          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num"><b data-count="3.70" data-decimals="2">3.70</b><em>/ 4.00</em></span><p>Diploma CGPA</p></div></div>
+          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num"><b data-count="2">2</b><em>NSDA</em></span><p>Government certifications</p></div></div>
+          <div class="col-6 col-md-3 reveal"><div class="stat"><span class="stat-num"><b data-count="3">3</b><em>awards</em></span><p>Competition wins &amp; placements</p></div></div>
         </div>
       </div>
     </section>
@@ -232,35 +246,43 @@
     <section id="services" class="section">
       <div class="container">
         <div class="section-label mono reveal">03 / Services</div>
-        <h2 class="section-title reveal">What I can <span class="accent">build for you</span>.</h2>
-        <div class="row g-4 mt-2">
-          <div class="col-md-6 col-lg-4 reveal">
-            <div class="service-card tilt">
-              <div class="service-num mono">/01</div>
-              <div class="service-icon"><i class="bi bi-window-stack"></i></div>
-              <h3>Front-end Development</h3>
-              <p>Responsive, accessible and fast interfaces built with HTML, CSS, Bootstrap, Tailwind, JavaScript and React — pixel-accurate on every screen.</p>
-              <ul class="mono"><li>Landing pages</li><li>Responsive UI</li><li>Interactive components</li></ul>
-            </div>
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+          <h2 class="section-title reveal">What I can <span class="accent">build for you</span>.</h2>
+          <p class="mono modules-hint reveal">select modules to combine them</p>
+        </div>
+        <div class="modules reveal" id="modules" role="group" aria-label="Build modules — select one or more to combine">
+          <div class="module tilt" role="button" tabindex="0" aria-pressed="false" data-module="fe">
+            <span class="module-plug" aria-hidden="true"></span>
+            <div class="service-num mono">/01</div>
+            <div class="service-icon"><i class="bi bi-window-stack"></i></div>
+            <h3>Front-end</h3>
+            <p>Responsive, accessible and fast interfaces built with HTML, CSS, Bootstrap, Tailwind, JavaScript and React — pixel-accurate on every screen.</p>
+            <ul class="mono"><li>Landing pages</li><li>Responsive UI</li><li>Interactive components</li></ul>
+            <span class="module-state mono" aria-hidden="true"><i class="bi bi-plus-lg"></i> add</span>
           </div>
-          <div class="col-md-6 col-lg-4 reveal">
-            <div class="service-card tilt">
-              <div class="service-num mono">/02</div>
-              <div class="service-icon"><i class="bi bi-server"></i></div>
-              <h3>Back-end &amp; APIs</h3>
-              <p>Secure, well-structured server logic with PHP and Laravel: authentication, roles, REST APIs, AI integrations and clean database design.</p>
-              <ul class="mono"><li>Laravel apps</li><li>REST APIs</li><li>SQL schema design</li></ul>
-            </div>
+          <div class="module tilt" role="button" tabindex="0" aria-pressed="false" data-module="be">
+            <span class="module-plug" aria-hidden="true"></span>
+            <div class="service-num mono">/02</div>
+            <div class="service-icon"><i class="bi bi-server"></i></div>
+            <h3>Back-end &amp; APIs</h3>
+            <p>Secure, well-structured server logic with PHP and Laravel: authentication, roles, REST APIs, AI integrations and admin dashboards.</p>
+            <ul class="mono"><li>Laravel apps</li><li>REST APIs</li><li>Auth &amp; roles</li></ul>
+            <span class="module-state mono" aria-hidden="true"><i class="bi bi-plus-lg"></i> add</span>
           </div>
-          <div class="col-md-6 col-lg-4 reveal">
-            <div class="service-card tilt">
-              <div class="service-num mono">/03</div>
-              <div class="service-icon"><i class="bi bi-layers"></i></div>
-              <h3>Full Stack Web Apps</h3>
-              <p>Complete products from idea to launch — dashboards, admin panels, booking and management systems.</p>
-              <ul class="mono"><li>Admin dashboards</li><li>Management systems</li><li>Deployment</li></ul>
-            </div>
+          <div class="module tilt" role="button" tabindex="0" aria-pressed="false" data-module="db">
+            <span class="module-plug" aria-hidden="true"></span>
+            <div class="service-num mono">/03</div>
+            <div class="service-icon"><i class="bi bi-database"></i></div>
+            <h3>Database</h3>
+            <p>Clean MySQL schemas, migrations and Eloquent relations that keep management systems and booking flows correct as they grow.</p>
+            <ul class="mono"><li>Schema design</li><li>Migrations &amp; seeds</li><li>Reports &amp; exports</li></ul>
+            <span class="module-state mono" aria-hidden="true"><i class="bi bi-plus-lg"></i> add</span>
           </div>
+        </div>
+        <div class="scope-line mono reveal" id="scopeLine" aria-live="polite">
+          <span class="scope-prompt">scope ›</span>
+          <span id="scopeText">select one or more modules</span>
+          <a href="#contact" class="scope-use" id="scopeUse" hidden>Use this scope <i class="bi bi-arrow-right"></i></a>
         </div>
       </div>
     </section>
@@ -282,6 +304,7 @@
         <div class="row g-4" id="projectGrid">
           <!-- Project cards are rendered from js/data.js -->
         </div>
+        <p class="mono projects-hint reveal">open a card for the decision, the stack path and the real link</p>
 
         <div class="text-center mt-5 reveal">
           <a href="https://github.com/Thunder5316R" target="_blank" rel="noopener" class="btn btn-ghost btn-lg magnetic"><i class="bi bi-github"></i> More on GitHub</a>
@@ -400,8 +423,8 @@
         <div class="section-label mono reveal">06 / Contact</div>
         <div class="row g-5">
           <div class="col-lg-6">
-            <h2 class="contact-title reveal">Have a project in mind?<br><span class="accent">Let's build it.</span></h2>
-            <p class="lead-text reveal">I'm open to freelance projects, collaborations and full-time roles. Drop a message and I'll get back to you quickly.</p>
+            <h2 class="contact-title reveal">Have a project in mind?<br><span class="accent">Let's scope it.</span></h2>
+            <p class="lead-text reveal">Pick what you need, choose a timeline, and the form writes the brief with you. It goes out by WhatsApp or email — whichever you prefer.</p>
             <div class="contact-links reveal">
               <a href="mailto:asifulmowla231@gmail.com" class="contact-link">
                 <i class="bi bi-envelope"></i>
@@ -424,28 +447,58 @@
                 <i class="bi bi-arrow-up-right ms-auto"></i>
               </a>
             </div>
+
+            <div class="overlap reveal" id="overlap">
+              <div class="overlap-head mono">
+                <span><i class="bi bi-clock"></i> Working-hour overlap · <span id="overlapNow">--:--</span> in Dhaka</span>
+                <span class="text-muted-2">typical 9:00–18:00 local · not a promise</span>
+              </div>
+              <div class="overlap-rows">
+                <div class="overlap-row" data-city="London" data-tz="Europe/London"></div>
+                <div class="overlap-row" data-city="Dubai" data-tz="Asia/Dubai"></div>
+                <div class="overlap-row" data-city="Singapore" data-tz="Asia/Singapore"></div>
+              </div>
+              <div class="overlap-legend mono"><span><i class="swatch swatch-me"></i> my day</span><span><i class="swatch swatch-them"></i> their day</span><span><i class="swatch swatch-both"></i> overlap</span></div>
+            </div>
           </div>
           <div class="col-lg-6">
             <form class="contact-form reveal" id="contactForm" novalidate>
               <div class="row g-3">
+                <div class="col-12">
+                  <label class="form-label mono">What do you need?</label>
+                  <div class="chips" id="briefChips" role="group" aria-label="Project type">
+                    <button type="button" class="bchip" data-chip="Landing" aria-pressed="false"><i class="bi bi-window"></i> Landing</button>
+                    <button type="button" class="bchip" data-chip="Admin panel" aria-pressed="false"><i class="bi bi-speedometer2"></i> Admin panel</button>
+                    <button type="button" class="bchip" data-chip="Booking" aria-pressed="false"><i class="bi bi-calendar-check"></i> Booking</button>
+                    <button type="button" class="bchip" data-chip="AI search" aria-pressed="false"><i class="bi bi-stars"></i> AI search</button>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <label class="form-label mono">Timeline</label>
+                  <div class="chips" id="briefTime" role="radiogroup" aria-label="Timeline">
+                    <button type="button" class="bchip" role="radio" data-time="1–2 weeks" aria-checked="false">1–2 weeks</button>
+                    <button type="button" class="bchip" role="radio" data-time="3–4 weeks" aria-checked="false">3–4 weeks</button>
+                    <button type="button" class="bchip" role="radio" data-time="1–2 months" aria-checked="false">1–2 months</button>
+                    <button type="button" class="bchip" role="radio" data-time="not sure yet" aria-checked="false">Not sure</button>
+                  </div>
+                </div>
                 <div class="col-md-6">
                   <label class="form-label mono" for="cName">Name</label>
-                  <input class="form-control" id="cName" required placeholder="Your name">
+                  <input class="form-control" id="cName" name="name" autocomplete="name" required placeholder="Your name">
                 </div>
                 <div class="col-md-6">
                   <label class="form-label mono" for="cEmail">Email</label>
-                  <input class="form-control" id="cEmail" type="email" required placeholder="you@example.com">
+                  <input class="form-control" id="cEmail" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
                 </div>
                 <div class="col-12">
-                  <label class="form-label mono" for="cSubject">Subject</label>
-                  <input class="form-control" id="cSubject" placeholder="Project inquiry">
+                  <label class="form-label mono" for="cMsg">Details <span class="text-muted-2">(optional)</span></label>
+                  <textarea class="form-control" id="cMsg" name="message" rows="3" placeholder="Anything specific — pages, integrations, an existing app…"></textarea>
                 </div>
                 <div class="col-12">
-                  <label class="form-label mono" for="cMsg">Message</label>
-                  <textarea class="form-control" id="cMsg" rows="5" required placeholder="Tell me about your project..."></textarea>
+                  <div class="brief-out mono" id="briefOut" aria-live="polite"><span class="scope-prompt">brief ›</span> <span id="briefText">pick what you need and a timeline</span></div>
                 </div>
                 <div class="col-12 d-flex flex-wrap gap-3">
-                  <button type="submit" class="btn btn-accent btn-lg"><i class="bi bi-send"></i> Send via Email</button>
+                  <button type="submit" class="btn btn-accent btn-lg" id="briefSend"><i class="bi bi-send"></i> Send brief</button>
                   <button type="button" class="btn btn-ghost btn-lg" id="waSend"><i class="bi bi-whatsapp"></i> Send via WhatsApp</button>
                 </div>
                 <div class="col-12"><p class="form-note mono" id="formNote"></p></div>
@@ -457,6 +510,37 @@
     </section>
   </main>
 
+    <!-- PROJECT STAGE (one shared full-viewport case study) -->
+    <div class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="stageTitle" hidden>
+      <div class="stage-inner">
+        <header class="stage-head">
+          <div class="stage-heading">
+            <div class="tl-meta mono" id="stageMeta"></div>
+            <h2 id="stageTitle"></h2>
+            <p class="stage-short" id="stageShort"></p>
+          </div>
+          <div class="stage-actions mono" id="stageActions"></div>
+          <button class="stage-close" id="stageClose" type="button" aria-label="Close case study"><i class="bi bi-x-lg"></i></button>
+        </header>
+        <div class="stage-grid">
+          <div class="device" id="stageDevice"></div>
+          <div class="stage-side">
+            <div class="arch" id="stageArch"></div>
+            <div class="pcd" id="stagePcd"></div>
+            <div class="proof mono" id="stageProof" hidden></div>
+            <p class="stage-desc" id="stageDesc"></p>
+            <div class="tag-row mono" id="stageTags"></div>
+          </div>
+        </div>
+        <footer class="stage-foot mono">
+          <button type="button" id="stagePrev"><i class="bi bi-arrow-left"></i> prev</button>
+          <span id="stageCount"></span>
+          <button type="button" id="stageNext">next <i class="bi bi-arrow-right"></i></button>
+        </footer>
+      </div>
+    </div>
+
+
   <footer class="footer">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
       <div class="mono">© <span id="year"></span> Asiful Mowla. All rights reserved.</div>
@@ -466,7 +550,7 @@
         <a href="https://wa.me/8801745513701" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
         <a href="mailto:asifulmowla231@gmail.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
       </div>
-      <a href="#home" class="back-top mono">Back to top <i class="bi bi-arrow-up"></i></a>
+      <a href="#home" class="back-top mono"><span data-i18n="top">Back to top</span> <i class="bi bi-arrow-up"></i></a>
     </div>
   </footer>
 

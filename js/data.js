@@ -1,69 +1,131 @@
 /* ==========================================================
-   PROJECTS — edit this list to add / change your projects.
-   ----------------------------------------------------------
-   title     : project name
-   desc      : 1–2 sentence description
-   tags      : tech used (shown as small chips)
-   category  : any of "laravel", "professional", "frontend" (used by the filter buttons)
-   badge     : small label on the image
-   image     : path to a screenshot, e.g. "assets/projects/blood-bank.jpg"
-               leave "" to show the generated placeholder art
-   icon      : Bootstrap Icon name for the placeholder (https://icons.getbootstrap.com)
-   colors    : two colors for the placeholder gradient
-   live      : live site URL ("" = hidden)
-   liveLabel : text for the live link (optional, default "Live site")
-   github    : GitHub repo URL ("" = hidden)
-   note      : text shown when there is no live or GitHub link
+   SITE DATA — edit this file, not main.js.
+   ========================================================== */
+
+/* ---------- Site config ---------- */
+window.SITE = {
+  whatsapp: "8801745513701",            // digits only, for wa.me
+  whatsappDisplay: "+880 1745-513701",
+  email: "asifulmowla231@gmail.com",
+  // Form endpoint for the contact brief (e.g. "https://formspree.io/f/xxxxxxxx").
+  // Leave "" until one exists — the form will say so instead of pretending it sent.
+  formEndpoint: "",
+  timezone: "Asia/Dhaka",
+  workHours: [9, 18]                     // typical working hours, local
+};
+
+/* ---------- Hero terminal: routes from real projects ----------
+   code = the route line, note = a one-line comment typed after it.
+   Keep these real; no metrics that were never measured.           */
+window.ROUTES = [
+  { project: "blood-bank", file: "routes/web.php",
+    code: "Route::post('/donors/search', [DonorController::class, 'aiSearch']);",
+    note: "// matching O+ within 12km · Maijdee" },
+  { project: "lpi-library", file: "routes/web.php",
+    code: "Route::post('/books/{book}/borrow', [BorrowController::class, 'store']);",
+    note: "// issue → due date → fine accrues if returned late" },
+  { project: "lpi-library", file: "routes/web.php",
+    code: "Route::get('/fines', [FineController::class, 'index'])->middleware('auth');",
+    note: "// a student sees their own fines · admin sees the ledger" },
+  { project: "shan", file: "routes/web.php",
+    code: "Route::get('/products/{category}', [ProductController::class, 'browse']);",
+    note: "// leather goods · filter by category · sort by newest" }
+];
+
+/* ---------- Projects ----------
+   slug       : id used in the URL hash (#project-<slug>)
+   category   : "laravel" | "professional" | "frontend"  (filter buttons)
+   image      : real screenshot path, or "" to use the composed UI still named in `still`
+   still      : "donor-search" | "library" | "shop"  (drawn in CSS, never a stock photo)
+   stack      : the request path shown as the architecture strip
+   flow       : one mono line under the strip
+   problem / constraint / decision : the case-study row
+   proof      : only measured numbers — leave [] if nothing was measured
+   live / github : links ("" hides). With neither, the stage offers "Request demo".
    ========================================================== */
 window.PROJECTS = [
   {
+    slug: "blood-bank",
     title: "Blood Bank Website",
-    desc: "A responsive, scalable blood bank platform with AI-powered donor search, manual blood search and an OpenAI chatbot. Includes donor registration, blood requests, donation management and secure database integration.",
-    tags: ["Laravel", "PHP", "MySQL", "OpenAI API", "AI search"],
+    short: "Donor search that stays useful even when the AI is down.",
+    desc: "A responsive blood bank platform: donor registration, blood requests and donation management, with an AI-powered donor search and an OpenAI chatbot on top of a plain, always-available manual search.",
+    tags: ["Laravel", "PHP", "MySQL", "OpenAI API"],
     category: ["laravel"],
     badge: "Full Stack · AI",
+    role: "Solo build",
+    year: "2025",
     image: "",
-    icon: "droplet-half",
-    colors: ["#ff3d5a", "#4a0d18"],
+    still: "donor-search",
+    stack: ["Blade", "Laravel", "MySQL", "OpenAI"],
+    flow: "POST /donors/search → DonorController@aiSearch → donors (MySQL) → OpenAI ranking → JSON",
+    problem: "Someone requesting blood needs a matching donor nearby, fast — not a page of unranked rows.",
+    constraint: "The ranking depends on an outside API. OpenAI can be slow, rate-limited or down, and a blood request can't wait for it.",
+    decision: "AI search fails closed: if the OpenAI call errors or times out, the request falls through to the manual blood-group + area search, which stays a first-class path in the UI, not a fallback hidden behind an error.",
+    proof: [],
     live: "",
-    github: "",
-    note: "Demo available on request"
+    github: ""
   },
   {
+    slug: "shan",
     title: "Shan E-commerce",
-    desc: "Worked on the e-commerce web application for SHAN, a Bangladeshi leather goods and footwear brand — built for easy product browsing, customer interaction and seamless online purchasing.",
+    short: "Storefront for a Bangladeshi leather goods brand.",
+    desc: "Worked on the e-commerce web application for SHAN (shan.com.bd), a leather goods and footwear brand — product browsing by category, customer interaction and a straightforward online purchase flow.",
     tags: ["E-commerce", "Web application", "Team project"],
     category: ["professional"],
     badge: "Professional",
+    role: "Team member",
+    year: "2025",
     image: "",
-    icon: "bag-check",
-    colors: ["#c98a4b", "#3a220e"],
+    still: "shop",
+    stack: ["Storefront", "Catalogue", "Cart", "Checkout"],
+    flow: "GET /products/{category} → filtered catalogue → cart → order",
+    problem: "Customers mostly browse on phones and leave when finding a product takes more than a few taps.",
+    constraint: "Shipped as part of a team on an existing platform — changes had to fit the current catalogue and order flow, not replace them.",
+    decision: "Keep browsing simple and fast: category-first navigation and a short cart-to-checkout path, instead of adding features that slow the first visit.",
+    proof: [],
     live: "https://shan.com.bd",
     liveLabel: "shan.com.bd",
     github: ""
   },
   {
+    slug: "lpi-library",
     title: "LPI Library",
-    desc: "A library management system for students and teachers — student portal plus an admin console for books, categories, borrowing, fines, announcements, notifications and support chat.",
+    short: "Library system where every table does a real job.",
+    desc: "A library management system for students and teachers: a student portal plus an admin console for books, categories, borrowing and returns, fines, announcements, notifications and support chat.",
     tags: ["Laravel 12", "PHP 8.2", "MySQL", "Blade"],
     category: ["laravel"],
     badge: "Full Stack",
+    role: "Solo build",
+    year: "2026",
     image: "",
-    icon: "book-half",
-    colors: ["#7c5cff", "#1f1650"],
+    still: "library",
+    stack: ["Student portal", "Laravel", "MySQL", "Admin console"],
+    flow: "POST /books/{book}/borrow → transactions → due date → fines if late → notification",
+    problem: "Borrowing, returns and fines were tracked by hand, so overdue books and who owed what were always out of date.",
+    constraint: "The database already existed, built by hand with legacy tables — the app had to use every table properly instead of ignoring half the schema.",
+    decision: "One transaction model drives borrow → due → return → fine, with role-based screens on top: students see their own books and fines, admins see the ledger — and tables collapse to cards on phones.",
+    proof: [],
     live: "",
-    github: "",
-    note: "Demo available on request"
+    github: ""
   },
   {
+    slug: "portfolio",
     title: "3D Developer Portfolio",
-    desc: "This website — an interactive 3D portfolio with a robot head that follows your cursor, a draggable skills sphere and scroll animations. Hosted on GitHub Pages.",
+    short: "This site — the robot reacts to what you're doing.",
+    desc: "This website: a chrome robot that watches the cursor and changes expression with what you're looking at, one 3D set piece per section that assembles on scroll, project case-study stages and a scoped contact brief. Static files on GitHub Pages, no build step.",
     tags: ["Three.js", "GSAP", "Bootstrap", "JavaScript"],
     category: ["frontend"],
     badge: "Front-end · 3D",
+    role: "Solo build",
+    year: "2026",
     image: "assets/projects/portfolio.jpg",
-    icon: "badge-3d",
-    colors: ["#c6ff3d", "#2d3b0b"],
+    still: "",
+    stack: ["HTML + Bootstrap", "Three.js scene", "GitHub Pages"],
+    flow: "index.html → js/scene.js (WebGL) · js/main.js (UI) · js/data.js (content) → static hosting",
+    problem: "3D portfolios are usually decoration: a spinning object next to paragraphs.",
+    constraint: "No build step, relative paths only (GitHub Pages), and it has to stay usable on a mid-range phone and with reduced motion.",
+    decision: "Make the 3D react to intent — the robot focuses on work, relaxes on talk — anchor set pieces to sections in page space, and keep every animation frame-rate independent with a fixed still for reduced motion.",
+    proof: [],
     live: "https://thunder5316r.github.io/portfolio.am/",
     liveLabel: "Live site",
     github: "https://github.com/Thunder5316R/portfolio.am"

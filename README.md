@@ -6,8 +6,8 @@ Personal portfolio built with **HTML, CSS (Bootstrap 5), JavaScript, Three.js an
 ```
 index.html          → all page sections
 css/style.css       → theme & styles (colors at the top in :root)
-js/data.js          → YOUR PROJECTS — edit this file to add/change projects
-js/main.js          → UI: loader, typing text, tilt cards, skills sphere, contact form
+js/data.js          → CONTENT: site config (WhatsApp, email, form endpoint), hero routes, project case studies
+js/main.js          → UI: loader, EN/BN chrome, hero terminal, modules, project stages, brief form, overlap bar, skills sphere, robot moods
 js/scene.js         → Three.js scene: cute chrome robot that follows the cursor + one 3D piece per section that animates in on scroll
 assets/             → CV (Asiful-Mowla-CV.pdf), photo (profile.webp), link preview (og-image.jpg)
 assets/projects/    → project screenshots
@@ -35,12 +35,21 @@ Use any local server instead:
 3. On GitHub: **Settings → Pages → Source: Deploy from a branch → main / (root) → Save**. Live in ~1 minute.
 
 ## Common edits
-- **Add / edit a project**: edit `js/data.js`. Put a screenshot (about 1280×720) in `assets/projects/` and set `image: "assets/projects/name.jpg"`. Set `live` / `github` links — empty links are hidden automatically.
-- **Update the CV**: replace `assets/Asiful-Mowla-CV.pdf` with the new file (keep the same name).
-- **Change the photo**: replace `assets/profile.webp` (square image, transparent or dark background works best).
+- **Add / edit a project**: edit `js/data.js`. Each project has `stack` (the request-path strip), `problem` / `constraint` / `decision`, and `proof` (only measured numbers — leave `[]` otherwise). Put a screenshot (about 1280×800) in `assets/projects/` and set `image`; with no image the stage draws the composed UI still named in `still`.
+- **Link states**: `live` → "Live", `github` → "Source", neither → "Request demo" (which pre-fills the contact brief). Deep link: `#project-<slug>`.
+- **Hero terminal routes**: `window.ROUTES` in `js/data.js` — keep them real.
+- **Make the contact form send email**: create a free form at formspree.io, then set `formEndpoint` in `js/data.js` to `https://formspree.io/f/<your-id>`. Until then the form says email isn't connected and opens the mail app; WhatsApp always works.
+- **Working-hour overlap**: `workHours` in `js/data.js` (default 9–18 Dhaka); cities are the `.overlap-row` elements in `index.html`.
+- **EN / BN labels**: the `I18N` table at the top of `js/main.js` (chrome labels only; body copy stays English).
+- **Update the CV**: replace `assets/Asiful-Mowla-CV.pdf` (keep the same name).
+- **Change the photo**: replace `assets/profile.webp` (square; transparent or dark background works best).
 - **Experience, education, certifications**: the *05 / Journey* section in `index.html`.
-- **3D pieces per section**: each `piece("section-id", { x, yPx, scale ... })` block in `js/scene.js` — `x` is the position across the screen (0–1), `yPx` the distance from the section's top (or bottom with `fromBottom: true`).
-- **Change the accent color**: edit `--accent` and `--accent-rgb` in `css/style.css`, and `ACCENT` in `js/scene.js`.
-- **Stats** (years, projects…): edit the `data-count` numbers in the About section of `index.html`.
+- **Stats**: the numbers live in the HTML (`.stat-num b` + `data-count`) so they never show 0; they count up only when motion is allowed.
+- **3D pieces per section**: each `piece("section-id", { x, yPx, scale ... })` block in `js/scene.js`.
+- **Change the accent color**: `--accent` / `--accent-rgb` in `css/style.css` and `ACCENT` in `js/scene.js`.
+
+## Accessibility & motion
+- Everything interactive works from the keyboard: modules (Space/Enter), project cards (Enter opens the stage; Esc closes, ←/→ switch), chips, the timeline radiogroup (arrow keys).
+- With `prefers-reduced-motion`, the robot holds a three-quarter still, stats show final values at once, the terminal shows one static route, and scroll set pieces are static.
 
 Live: https://thunder5316r.github.io/portfolio.am/

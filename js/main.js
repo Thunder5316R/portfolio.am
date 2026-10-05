@@ -1,5 +1,8 @@
 /* ==========================================================
-   Asiful Mowla — Portfolio · UI interactions
+   Asiful Mowla — Portfolio · UI behaviour
+   Sections: loader · i18n chrome · hero typing + route terminal ·
+   stats · modules · projects + case-study stage · brief form ·
+   overlap bar · tag sphere · robot moods · reveals
    ========================================================== */
 (function () {
   "use strict";
@@ -9,8 +12,22 @@
   const isTouch = window.matchMedia("(hover: none)").matches;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGSAP = typeof window.gsap !== "undefined";
+  const SITE = window.SITE || {};
+  const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   document.body.classList.add("loading");
+  if (reduceMotion) document.documentElement.classList.add("reduced-motion");
+
+  /* ---------- Robot moods (scene.js listens) ----------
+     "work"  = reading projects / stacking modules → focused
+     "talk"  = contact area / form                 → happy, nodding
+     "default" otherwise                                           */
+  let moodTimer = 0, moodHeld = "default";
+  const robot = (mood, hold = 0) => {
+    clearTimeout(moodTimer);
+    document.dispatchEvent(new CustomEvent("robot:mood", { detail: mood }));
+    if (hold) moodTimer = setTimeout(() => document.dispatchEvent(new CustomEvent("robot:mood", { detail: moodHeld })), hold);
+  };
 
   /* ---------- Loader ---------- */
   let pct = 0;
@@ -19,7 +36,6 @@
     pct = Math.min(pct + Math.random() * 12, 92);
     bar.style.width = pct + "%"; pctEl.textContent = Math.floor(pct) + "%";
   }, 120);
-
   let loaded = false;
   function finishLoading() {
     if (loaded) return; loaded = true;
@@ -29,63 +45,32 @@
       $("#loader").classList.add("done");
       document.body.classList.remove("loading");
       introAnimation();
+      startTyping();
     }, 350);
   }
   if (document.readyState === "complete") finishLoading();
   else window.addEventListener("load", finishLoading);
-  setTimeout(finishLoading, 5000); // safety net if a CDN is slow
+  setTimeout(finishLoading, 5000);
 
-  /* ---------- Render projects ---------- */
-  const grid = $("#projectGrid");
-  (window.PROJECTS || []).forEach((p) => {
-    const col = document.createElement("div");
-    col.className = "col-md-6 project-col reveal";
-    col.dataset.category = (p.category || []).join(" ");
-    const thumb = p.image
-      ? `<img src="${p.image}" alt="${p.title} screenshot" loading="lazy">`
-      : `<div class="thumb-art" style="background:radial-gradient(circle at 30% 20%, ${p.colors[0]}, ${p.colors[1]} 70%)">
-           <div class="mock"><div class="mock-bar"><i></i><i></i><i></i></div><div class="mock-body"><i class="bi bi-${p.icon}"></i></div></div>
-         </div>`;
-    // Only show the links a project actually has
-    const link = (url, icon, label) =>
-      url ? `<a href="${url}" target="_blank" rel="noopener"><i class="bi bi-${icon}"></i> ${label}</a>` : "";
-    const links = link(p.live, "box-arrow-up-right", p.liveLabel || "Live site") + link(p.github, "github", "Source code");
-    col.innerHTML = `
-      <article class="project-card tilt">
-        <div class="project-thumb">${thumb}<span class="project-badge mono">${p.badge || ""}</span></div>
-        <div class="project-body">
-          <h3>${p.title}</h3>
-          <p>${p.desc}</p>
-          <div class="tag-row mono">${p.tags.map((t) => `<span>${t}</span>`).join("")}</div>
-          <div class="project-links mono">
-            ${links || `<span class="private"><i class="bi bi-lock"></i> ${p.note || "Code available on request"}</span>`}
-          </div>
-        </div>
-      </article>`;
-    grid.appendChild(col);
-  });
-
-  /* ---------- Project filters ---------- */
-  $$("#projectFilters button").forEach((btn) =>
-    btn.addEventListener("click", () => {
-      $$("#projectFilters button").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const f = btn.dataset.filter;
-      $$(".project-col").forEach((col) => {
-        const show = f === "all" || col.dataset.category.split(" ").includes(f);
-        col.classList.toggle("hide", !show);
-        if (show && hasGSAP) gsap.fromTo(col, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" });
-      });
-      if (hasGSAP && window.ScrollTrigger) ScrollTrigger.refresh();
-    })
-  );
+  /* ---------- EN / BN — chrome labels only ---------- */
+  const I18N = {
+    en: { about: "About", skills: "Skills", services: "Services", projects: "Projects", journey: "Journey", contact: "Contact", hire: "Hire me", work: "View my work", talk: "Let's talk", top: "Back to top" },
+    bn: { about: "পরিচিতি", skills: "দক্ষতা", services: "সেবা", projects: "প্রজেক্ট", journey: "যাত্রা", contact: "যোগাযোগ", hire: "হায়ার করুন", work: "আমার কাজ দেখুন", talk: "কথা বলি", top: "উপরে যান" }
+  };
+  function setLang(lang) {
+    const dict = I18N[lang] || I18N.en;
+    $$("[data-i18n]").forEach((el) => { el.textContent = dict[el.dataset.i18n] ?? el.textContent; el.setAttribute("lang", lang); });
+    $$(".lang-toggle button").forEach((b) => { const on = b.dataset.lang === lang; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
+    document.documentElement.dataset.lang = lang;
+    try { localStorage.setItem("chrome-lang", lang); } catch (e) { /* private mode */ }
+  }
+  $$(".lang-toggle button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  try { const saved = localStorage.getItem("chrome-lang"); if (saved && I18N[saved]) setLang(saved); } catch (e) { /* ignore */ }
 
   /* ---------- Navbar ---------- */
   const nav = $("#mainNav");
   const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 40);
   window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  // Active link highlight
   const sections = $$("main section[id]");
   const navLinks = $$(".nav-link");
   const spy = new IntersectionObserver((entries) => {
@@ -94,66 +79,127 @@
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => spy.observe(s));
-
-  // Close mobile menu on click
   $$("#navMenu a").forEach((a) => a.addEventListener("click", () => {
     const menu = $("#navMenu");
     if (menu.classList.contains("show") && window.bootstrap) bootstrap.Collapse.getOrCreateInstance(menu).hide();
   }));
 
-  /* ---------- Typing effect ---------- */
-  const words = ["full stack web apps", "Laravel back-ends", "REST APIs", "responsive UIs", "admin dashboards"];
-  const typed = $("#typed");
-  let wi = 0, ci = words[0].length, deleting = true;
-  function type() {
-    const w = words[wi];
-    typed.textContent = w.slice(0, ci);
-    if (deleting) { ci--; if (ci < 0) { deleting = false; wi = (wi + 1) % words.length; ci = 0; } }
-    else { ci++; if (ci > words[wi].length) { deleting = true; setTimeout(type, 1800); return; } }
-    setTimeout(type, deleting ? 45 : 85);
-  }
-  if (!reduceMotion) setTimeout(type, 3200);
+  /* ---------- Hero: typed line once → route terminal ---------- */
+  const typed = $("#typed"), typedCaret = $("#typedCaret");
+  const TYPED = "full stack web apps";
+  const term = $("#routeTerm"), termRoute = $("#termRoute"), termNote = $("#termNote"), termProj = $("#termProj"), termFile = $("#termFile"), termCaret = $("#termCaret");
+  const ROUTES = window.ROUTES || [];
+  let termPaused = false, termStarted = false;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const waitWhilePaused = async () => { while (termPaused) await sleep(120); };
 
-  /* ---------- Local time (Dhaka) ---------- */
-  const timeEl = $("#localTime");
-  const updateTime = () => {
-    timeEl.textContent = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Dhaka" });
-  };
+  function startTyping() {
+    if (reduceMotion || !typed) { if (typed) typed.textContent = TYPED; if (typedCaret) typedCaret.style.display = "none"; showStaticRoute(); return; }
+    typed.textContent = "";
+    let i = 0;
+    (function step() {
+      typed.textContent = TYPED.slice(0, ++i);
+      if (i < TYPED.length) setTimeout(step, 70);
+      else { setTimeout(() => { typedCaret.classList.add("caret-done"); runTerminal(); }, 900); }
+    })();
+  }
+  function showStaticRoute() {
+    const r = ROUTES[0]; if (!r || !term) return;
+    termRoute.textContent = r.code; termNote.textContent = r.note; termProj.textContent = r.project; termFile.textContent = r.file;
+    term.classList.add("term-static");
+  }
+  async function typeInto(el, text, speed) {
+    el.textContent = "";
+    for (let i = 1; i <= text.length; i++) {
+      await waitWhilePaused();
+      el.textContent = text.slice(0, i);
+      await sleep(speed + (text[i - 1] === " " ? 20 : 0));
+    }
+  }
+  async function runTerminal() {
+    if (termStarted || !term || !ROUTES.length) return; termStarted = true;
+    term.classList.add("term-live");
+    let i = 0;
+    while (true) {
+      const r = ROUTES[i % ROUTES.length];
+      termProj.textContent = r.project; termFile.textContent = r.file;
+      termNote.textContent = "";
+      await typeInto(termRoute, r.code, 22);
+      await sleep(350);
+      await typeInto(termNote, r.note, 28);
+      // hold, then clear (fast backspace feel)
+      for (let w = 0; w < 36; w++) { await waitWhilePaused(); await sleep(100); }
+      await waitWhilePaused();
+      for (let n = termRoute.textContent.length; n >= 0; n -= 6) { termRoute.textContent = termRoute.textContent.slice(0, Math.max(n, 0)); await sleep(8); }
+      termNote.textContent = "";
+      i++;
+    }
+  }
+  if (term) {
+    ["mouseenter", "focus"].forEach((ev) => term.addEventListener(ev, () => { termPaused = true; term.classList.add("term-paused"); }));
+    ["mouseleave", "blur"].forEach((ev) => term.addEventListener(ev, () => { termPaused = false; term.classList.remove("term-paused"); }));
+  }
+
+  /* ---------- Clocks ---------- */
+  const timeEl = $("#localTime"), overlapNow = $("#overlapNow");
+  const fmtDhaka = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: SITE.timezone || "Asia/Dhaka" });
+  const updateTime = () => { const t = fmtDhaka(); if (timeEl) timeEl.textContent = t; if (overlapNow) overlapNow.textContent = t; };
   updateTime(); setInterval(updateTime, 30000);
   $("#year").textContent = new Date().getFullYear();
 
-  /* ---------- Custom cursor ---------- */
-  if (!isTouch) {
-    const dot = $(".cursor-dot"), ring = $(".cursor-ring");
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-    window.addEventListener("mousemove", (e) => { mx = e.clientX; my = e.clientY; dot.style.transform = `translate(${mx}px, ${my}px) translate(-50%,-50%)`; });
-    (function loop() {
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
-      requestAnimationFrame(loop);
-    })();
-    document.addEventListener("mouseover", (e) => {
-      ring.classList.toggle("hover", !!e.target.closest("a, button, .chip, .tilt, input, textarea"));
+  /* ---------- Working-hour overlap bar ---------- */
+  (function overlapBar() {
+    const rows = $$(".overlap-row"); if (!rows.length) return;
+    const [W0, W1] = SITE.workHours || [9, 18];
+    const home = SITE.timezone || "Asia/Dhaka";
+    const offsetMin = (tz, d = new Date()) => {
+      const inTz = new Date(d.toLocaleString("en-US", { timeZone: tz })), utc = new Date(d.toLocaleString("en-US", { timeZone: "UTC" }));
+      return Math.round((inTz - utc) / 60000);
+    };
+    const homeOff = offsetMin(home);
+    const nowHome = (() => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: home })); return d.getHours() + d.getMinutes() / 60; })();
+    rows.forEach((row) => {
+      const off = offsetMin(row.dataset.tz);
+      const shift = (homeOff - off) / 60;                 // their 9:00 is at (9 + shift) on my clock
+      const a0 = W0 + shift, a1 = W1 + shift;             // their day on my 24h strip (may spill past midnight)
+      const o0 = Math.max(W0, a0), o1 = Math.min(W1, a1);
+      const hours = Math.max(0, o1 - o0);
+      const pc = (h) => `${(((h % 24) + 24) % 24) / 24 * 100}%`;
+      const band = (cls, s, e) => {
+        // draw [s, e) on a 24h strip, splitting a band that crosses midnight
+        const len = Math.max(0, Math.min(24, e - s));
+        s = ((s % 24) + 24) % 24;
+        if (s + len <= 24) return `<i class="${cls}" style="left:${pc(s)};width:${len / 24 * 100}%"></i>`;
+        return `<i class="${cls}" style="left:${pc(s)};width:${(24 - s) / 24 * 100}%"></i><i class="${cls}" style="left:0;width:${(s + len - 24) / 24 * 100}%"></i>`;
+      };
+      const sign = (off - homeOff) / 60;
+      const rel = sign === 0 ? "same time" : `${sign > 0 ? "+" : "−"}${Math.abs(sign)}h`;
+      row.innerHTML = `
+        <div class="overlap-city mono"><b>${esc(row.dataset.city)}</b><span>${rel}</span></div>
+        <div class="overlap-track" aria-hidden="true">
+          ${band("ob-me", W0, W1)}
+          ${band("ob-them", a0, a1)}
+          ${hours > 0 ? band("ob-both", o0, o1) : ""}
+          <i class="ob-now" style="left:${pc(nowHome)}"></i>
+        </div>
+        <div class="overlap-hours mono">${hours > 0 ? `~${Math.round(hours)}h` : "none"}</div>`;
     });
-  }
+  })();
 
-  /* ---------- 3D tilt cards ---------- */
+  /* ---------- Tilt + magnetic (pointer only, motion allowed) ---------- */
   if (!isTouch && !reduceMotion) {
     document.addEventListener("mousemove", (e) => {
       const card = e.target.closest(".tilt");
       if (!card) return;
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-      card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 10}deg) rotateY(${(x - 0.5) * 12}deg) translateZ(0)`;
-      card.style.setProperty("--mx", x * 100 + "%");
-      card.style.setProperty("--my", y * 100 + "%");
+      card.style.transform = `perspective(900px) rotateX(${(0.5 - y) * 8}deg) rotateY(${(x - 0.5) * 10}deg) translateZ(0)`;
+      card.style.setProperty("--mx", x * 100 + "%"); card.style.setProperty("--my", y * 100 + "%");
     });
     document.addEventListener("mouseout", (e) => {
       const card = e.target.closest(".tilt");
       if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
     });
-
-    // Magnetic buttons
     $$(".magnetic").forEach((el) => {
       el.addEventListener("mousemove", (e) => {
         const r = el.getBoundingClientRect();
@@ -163,40 +209,349 @@
     });
   }
 
-  /* ---------- Scroll animations ---------- */
+  /* ---------- Intro + scroll reveals (skipped under reduced motion) ---------- */
   function introAnimation() {
     if (!hasGSAP || reduceMotion) return;
-    const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-    tl.from(".reveal-word", { yPercent: 110, duration: 1.2, stagger: 0.12 })
+    gsap.timeline({ defaults: { ease: "power4.out" } })
+      .from(".reveal-word", { yPercent: 110, duration: 1.2, stagger: 0.12 })
       .from(".reveal-hero", { y: 30, opacity: 0, duration: 0.9, stagger: 0.1 }, "-=0.9")
       .fromTo("#mainNav", { y: -30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, clearProps: "transform,opacity" }, "-=0.8")
       .from(".hero-meta > *", { opacity: 0, duration: 0.8, stagger: 0.1 }, "-=0.5");
   }
-
   if (hasGSAP && window.ScrollTrigger && !reduceMotion) {
     gsap.registerPlugin(ScrollTrigger);
-    $$(".reveal").forEach((el) => {
-      gsap.from(el, {
-        y: 50, opacity: 0, duration: 1, ease: "power3.out",
-        scrollTrigger: { trigger: el, start: "top 88%", once: true }
-      });
-    });
+    $$(".reveal").forEach((el) => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } }));
   }
 
-  // Counters
-  const counterObs = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const el = e.target, target = +el.dataset.count, dec = +(el.dataset.decimals || 0), start = performance.now(), dur = 1600;
-      (function step(now) {
-        const p = Math.min((now - start) / dur, 1);
-        el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(dec);
-        if (p < 1) requestAnimationFrame(step);
-      })(start);
-      counterObs.unobserve(el);
+  /* ---------- Stats: final values are in the HTML; count up only with motion ---------- */
+  if (!reduceMotion) {
+    const counterObs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        const el = e.target, target = +el.dataset.count, dec = +(el.dataset.decimals || 0), start = performance.now(), dur = 1400;
+        (function step(now) {
+          const p = Math.min((now - start) / dur, 1);
+          el.textContent = (target * (1 - Math.pow(1 - p, 3))).toFixed(dec);
+          if (p < 1) requestAnimationFrame(step); else el.textContent = target.toFixed(dec);
+        })(start);
+        counterObs.unobserve(el);
+      });
+    }, { threshold: 0.6 });
+    $$(".stat-num b[data-count]").forEach((el) => counterObs.observe(el));
+  }
+
+  /* ---------- Services: snap-together modules ---------- */
+  const SCOPES = {
+    "": "select one or more modules",
+    "fe": "Front-end only · responsive UI on your existing API",
+    "be": "Back-end & APIs only · a Laravel API your front-end can call",
+    "db": "Database only · schema design, migrations and clean queries",
+    "fe+be": "Front-end + API · interface wired to real endpoints",
+    "be+db": "API + Database · Laravel over a clean MySQL schema",
+    "fe+db": "Interface + Database · UI straight over your data, API kept thin",
+    "fe+be+db": "Full stack app · from database to pixel"
+  };
+  const ORDER = ["fe", "be", "db"];
+  let scopeKey = "";
+  (function modules() {
+    const tiles = $$("#modules .module"); if (!tiles.length) return;
+    const scopeText = $("#scopeText"), scopeUse = $("#scopeUse"), scopeLine = $("#scopeLine");
+    const update = () => {
+      const on = ORDER.filter((k) => tiles.find((t) => t.dataset.module === k).getAttribute("aria-pressed") === "true");
+      scopeKey = on.join("+");
+      scopeText.textContent = SCOPES[scopeKey];
+      scopeLine.classList.toggle("has-scope", on.length > 0);
+      scopeUse.hidden = on.length === 0;
+      tiles.forEach((t) => (t.querySelector(".module-state").innerHTML = t.getAttribute("aria-pressed") === "true" ? '<i class="bi bi-check-lg"></i> added' : '<i class="bi bi-plus-lg"></i> add'));
+      if (on.length) robot("work", 2500);
+    };
+    const toggle = (t) => { t.setAttribute("aria-pressed", t.getAttribute("aria-pressed") === "true" ? "false" : "true"); update(); };
+    tiles.forEach((t) => {
+      t.addEventListener("click", () => toggle(t));
+      t.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(t); } });
     });
-  }, { threshold: 0.6 });
-  $$(".stat-num").forEach((el) => counterObs.observe(el));
+    scopeUse.addEventListener("click", () => {
+      // carry the scope into the brief
+      const msg = $("#cMsg"); if (msg && !msg.value.trim()) msg.value = "Scope: " + SCOPES[scopeKey];
+      updateBrief();
+    });
+    update();
+  })();
+
+  /* ---------- Projects: cards, ghost filters, case-study stage ---------- */
+  const PROJECTS = window.PROJECTS || [];
+  const grid = $("#projectGrid");
+  const stateOf = (p) => (p.live ? { key: "live", label: "Live" } : p.github ? { key: "source", label: "Source" } : { key: "request", label: "Request demo" });
+  const linkHtml = (p) => {
+    const a = [];
+    if (p.live) a.push(`<a href="${esc(p.live)}" target="_blank" rel="noopener" data-stop><i class="bi bi-box-arrow-up-right"></i> ${esc(p.liveLabel || "Live site")}</a>`);
+    if (p.github) a.push(`<a href="${esc(p.github)}" target="_blank" rel="noopener" data-stop><i class="bi bi-github"></i> Source code</a>`);
+    if (!a.length) a.push(`<button type="button" class="link-btn" data-request="${esc(p.slug)}" data-stop><i class="bi bi-chat-dots"></i> Request demo</button>`);
+    return a.join("");
+  };
+
+  PROJECTS.forEach((p, i) => {
+    const col = document.createElement("div");
+    col.className = "col-md-6 project-col reveal";
+    col.dataset.category = (p.category || []).join(" ");
+    const st = stateOf(p);
+    const thumb = p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)} screenshot" loading="lazy">` : `<div class="thumb-art thumb-art--${esc(p.still)}">${stillHtml(p, true)}</div>`;
+    col.innerHTML = `
+      <article class="project-card tilt" role="button" tabindex="0" aria-haspopup="dialog" data-index="${i}" aria-label="${esc(p.title)} — open case study">
+        <div class="project-thumb">${thumb}<span class="project-badge mono">${esc(p.badge || "")}</span><span class="project-state mono state-${st.key}">${st.label}</span></div>
+        <div class="project-body">
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.short || p.desc)}</p>
+          <div class="tag-row mono">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+          <div class="project-links mono">${linkHtml(p)}<span class="open-case ms-auto">Case study <i class="bi bi-arrow-right"></i></span></div>
+        </div>
+      </article>`;
+    grid.appendChild(col);
+  });
+
+  // Filters: non-matching cards stay as dim ghosts
+  $$("#projectFilters button").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      $$("#projectFilters button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const f = btn.dataset.filter;
+      $$(".project-col").forEach((col) => {
+        const match = f === "all" || col.dataset.category.split(" ").includes(f);
+        col.classList.toggle("ghost", !match);
+        col.querySelector(".project-card").setAttribute("aria-disabled", !match);
+      });
+      robot("work", 2000);
+    })
+  );
+
+  // Open stage from a card (click / Enter / Space); links inside the card keep working
+  grid.addEventListener("click", (e) => {
+    if (e.target.closest("[data-stop]")) return;
+    const card = e.target.closest(".project-card"); if (!card || card.closest(".ghost")) return;
+    openStage(+card.dataset.index, card);
+  });
+  grid.addEventListener("keydown", (e) => {
+    const card = e.target.closest(".project-card"); if (!card || e.target !== card) return;
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!card.closest(".ghost")) openStage(+card.dataset.index, card); }
+  });
+  grid.addEventListener("mouseover", (e) => { if (e.target.closest(".project-card")) robot("work"); });
+  grid.addEventListener("mouseleave", () => robot(moodHeld));
+  grid.addEventListener("focusin", (e) => { if (e.target.closest(".project-card")) robot("work"); });
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-request]"); if (!b) return;
+    requestDemo(b.dataset.request);
+  });
+
+  /* Composed UI stills — CSS-drawn, specific to each project (never a stock photo) */
+  function stillHtml(p, mini) {
+    const m = mini ? " mini" : "";
+    if (p.still === "donor-search") return `
+      <div class="ui ui-donor${m}" aria-hidden="true">
+        <div class="ui-top"><span class="ui-logo">Blood Bank</span><span class="ui-nav"><i></i><i></i><i></i></span></div>
+        <div class="ui-search"><span class="ui-field ui-field--sel">O+</span><span class="ui-field">Maijdee, Noakhali</span><span class="ui-field ui-field--sm">12 km</span><span class="ui-btn">Find donors</span></div>
+        <div class="ui-tabs"><span class="on">AI search</span><span>Manual search</span><span class="ui-note">manual stays available if AI is down</span></div>
+        <div class="ui-rows">
+          <div class="ui-row"><b>RH</b><span class="ui-line w60"></span><em>O+</em><small>available</small></div>
+          <div class="ui-row"><b>SA</b><span class="ui-line w45"></span><em>O+</em><small>available</small></div>
+          <div class="ui-row"><b>MK</b><span class="ui-line w70"></span><em>O−</em><small>last donated</small></div>
+        </div>
+        <div class="ui-chat"><span>Chatbot</span><i></i></div>
+      </div>`;
+    if (p.still === "library") return `
+      <div class="ui ui-lib${m}" aria-hidden="true">
+        <div class="ui-side"><span class="ui-logo">LPI Library</span><i class="on">Books</i><i>Members</i><i>Fines</i><i>Announcements</i><i>Support</i></div>
+        <div class="ui-main">
+          <div class="ui-head"><span class="ui-line w40"></span><span class="ui-btn">+ Issue book</span></div>
+          <div class="ui-table">
+            <div class="ui-tr th"><span>Book</span><span>Student</span><span>Due</span><span>Status</span></div>
+            <div class="ui-tr"><span class="ui-line w80"></span><span class="ui-line w50"></span><span class="ui-line w40"></span><em class="ok">Borrowed</em></div>
+            <div class="ui-tr"><span class="ui-line w60"></span><span class="ui-line w55"></span><span class="ui-line w40"></span><em class="late">Overdue · fine</em></div>
+            <div class="ui-tr"><span class="ui-line w70"></span><span class="ui-line w45"></span><span class="ui-line w40"></span><em>Returned</em></div>
+          </div>
+        </div>
+      </div>`;
+    if (p.still === "shop") return `
+      <div class="ui ui-shop${m}" aria-hidden="true">
+        <div class="ui-top"><span class="ui-logo">SHAN</span><span class="ui-nav"><i></i><i></i><i></i></span><span class="ui-cart"></span></div>
+        <div class="ui-filters"><span class="on">All</span><span>Bags</span><span>Belts</span><span>Wallets</span><span>Footwear</span></div>
+        <div class="ui-grid">${[1, 2, 3, 4, 5, 6].map((n) => `<div class="ui-prod p${n}"><i></i><span class="ui-line w70"></span><span class="ui-line w40"></span></div>`).join("")}</div>
+      </div>`;
+    return `<div class="ui" aria-hidden="true"></div>`;
+  }
+
+  /* ---------- Case-study stage ---------- */
+  const stage = $("#stage"), stageDevice = $("#stageDevice"), stageArch = $("#stageArch"), stagePcd = $("#stagePcd"), stageProof = $("#stageProof");
+  let stageIndex = -1, stageOpener = null;
+  function renderStage(i) {
+    const p = PROJECTS[i]; if (!p) return;
+    stageIndex = i;
+    $("#stageMeta").textContent = `${p.role || ""}${p.role && p.year ? " · " : ""}${p.year || ""}${p.badge ? " · " + p.badge : ""}`;
+    $("#stageTitle").textContent = p.title;
+    $("#stageShort").textContent = p.short || "";
+    $("#stageDesc").textContent = p.desc;
+    $("#stageTags").innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join("");
+    const st = stateOf(p);
+    $("#stageActions").innerHTML = (st.key === "request" ? "" : `<span class="state-pill state-${st.key}"><i></i>${st.label}</span>`) + linkHtml(p).replace(/data-stop/g, "");
+    $("#stageCount").textContent = `${i + 1} / ${PROJECTS.length}`;
+    // device frame
+    const url = p.live ? p.live.replace(/^https?:\/\//, "") : (p.slug === "portfolio" ? "thunder5316r.github.io/portfolio.am" : "localhost:8000 · " + p.slug);
+    stageDevice.innerHTML = `
+      <div class="device-bar mono"><span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="device-url">${esc(url)}</span><span class="device-kind">${p.image ? "screenshot" : "composed UI still"}</span></div>
+      <div class="device-screen">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)} screenshot">` : stillHtml(p, false)}</div>`;
+    // architecture strip
+    const n = p.stack.length;
+    stageArch.innerHTML = `
+      <div class="arch-label mono">request path</div>
+      <div class="arch-track" style="--n:${n}">
+        ${p.stack.map((s, k) => `<span class="arch-node" style="--k:${k}">${esc(s)}</span>${k < n - 1 ? '<i class="arch-link" style="--k:' + k + '"></i>' : ""}`).join("")}
+        <i class="arch-pulse" aria-hidden="true"></i>
+      </div>
+      <div class="arch-cap mono">${esc(p.flow || "")}</div>`;
+    // problem / constraint / decision
+    stagePcd.innerHTML = ["problem", "constraint", "decision"].map((k) => `<div class="pcd-col pcd-${k}"><div class="pcd-label mono">${k}</div><p>${esc(p[k] || "")}</p></div>`).join("");
+    // proof — only measured numbers
+    if (p.proof && p.proof.length) { stageProof.hidden = false; stageProof.innerHTML = p.proof.map((x) => `<span><b>${esc(x.value)}</b> ${esc(x.label)}</span>`).join(""); }
+    else { stageProof.hidden = true; stageProof.innerHTML = ""; }
+    stage.querySelector(".stage-inner").scrollTop = 0;
+    history.replaceState(null, "", "#project-" + p.slug);
+  }
+  function openStage(i, opener) {
+    stageOpener = opener || document.activeElement;
+    renderStage(i);
+    stage.hidden = false;
+    requestAnimationFrame(() => stage.classList.add("open"));
+    document.body.classList.add("stage-open");
+    moodHeld = "work"; robot("work");
+    $("#stageClose").focus();
+  }
+  function closeStage() {
+    if (stage.hidden) return;
+    stage.classList.remove("open");
+    document.body.classList.remove("stage-open");
+    const done = () => { stage.hidden = true; };
+    reduceMotion ? done() : setTimeout(done, 260);
+    moodHeld = "default"; robot("default");
+    if (location.hash.startsWith("#project-")) history.replaceState(null, "", location.pathname + "#projects");
+    if (stageOpener && stageOpener.focus) stageOpener.focus();
+  }
+  $("#stageClose").addEventListener("click", closeStage);
+  stage.addEventListener("click", (e) => { if (e.target === stage) closeStage(); });
+  $("#stagePrev").addEventListener("click", () => renderStage((stageIndex - 1 + PROJECTS.length) % PROJECTS.length));
+  $("#stageNext").addEventListener("click", () => renderStage((stageIndex + 1) % PROJECTS.length));
+  document.addEventListener("keydown", (e) => {
+    if (stage.hidden) return;
+    if (e.key === "Escape") closeStage();
+    else if (e.key === "ArrowRight") renderStage((stageIndex + 1) % PROJECTS.length);
+    else if (e.key === "ArrowLeft") renderStage((stageIndex - 1 + PROJECTS.length) % PROJECTS.length);
+    else if (e.key === "Tab") { // keep focus inside the dialog
+      const f = $$("a[href], button:not([disabled]), [tabindex='0']", stage).filter((el) => el.offsetParent !== null);
+      if (!f.length) return;
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+  // deep link: #project-<slug>
+  const openFromHash = () => {
+    const m = location.hash.match(/^#project-([\w-]+)$/); if (!m) return;
+    const i = PROJECTS.findIndex((p) => p.slug === m[1]); if (i >= 0) { $("#projects").scrollIntoView(); openStage(i, null); }
+  };
+  window.addEventListener("hashchange", openFromHash);
+  setTimeout(openFromHash, 600);
+
+  function requestDemo(slug) {
+    const p = PROJECTS.find((x) => x.slug === slug);
+    closeStage();
+    const chip = p && /blood/i.test(p.title) ? "AI search" : p && /library/i.test(p.title) ? "Admin panel" : null;
+    if (chip) { const b = $(`#briefChips [data-chip="${chip}"]`); if (b) b.setAttribute("aria-pressed", "true"); }
+    const msg = $("#cMsg"); if (msg) msg.value = `Demo request: ${p ? p.title : slug}` + (msg.value.trim() ? "\n" + msg.value : "");
+    updateBrief();
+    $("#contact").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+    setTimeout(() => $("#cName").focus({ preventScroll: true }), reduceMotion ? 0 : 700);
+  }
+
+  /* ---------- Contact: scoped brief ---------- */
+  const form = $("#contactForm"), note = $("#formNote"), briefText = $("#briefText"), briefOut = $("#briefOut");
+  const chips = $$("#briefChips .bchip"), times = $$("#briefTime .bchip");
+  chips.forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); updateBrief(); }));
+  times.forEach((b) => b.addEventListener("click", () => { times.forEach((x) => x.setAttribute("aria-checked", x === b)); updateBrief(); }));
+  // radiogroup arrow keys
+  $("#briefTime").addEventListener("keydown", (e) => {
+    const i = times.indexOf(document.activeElement); if (i < 0) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); times[(i + 1) % times.length].focus(); times[(i + 1) % times.length].click(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); times[(i - 1 + times.length) % times.length].focus(); times[(i - 1 + times.length) % times.length].click(); }
+  });
+  ["cName", "cEmail", "cMsg"].forEach((id) => $("#" + id).addEventListener("input", updateBrief));
+  function briefParts() {
+    const need = chips.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.chip);
+    const time = (times.find((b) => b.getAttribute("aria-checked") === "true") || {}).dataset?.time || "";
+    return { need, time, name: $("#cName").value.trim(), email: $("#cEmail").value.trim(), msg: $("#cMsg").value.trim() };
+  }
+  function briefSentence(d) {
+    const what = d.need.length ? d.need.join(" + ") : null;
+    const parts = [];
+    if (what) parts.push(what);
+    if (d.time) parts.push(d.time);
+    if (d.name) parts.push("for " + d.name);
+    return parts.length ? parts.join(" · ") : "";
+  }
+  function updateBrief() {
+    const d = briefParts(), line = briefSentence(d);
+    briefText.textContent = line || "pick what you need and a timeline";
+    briefOut.classList.toggle("has-scope", !!line);
+    note.textContent = "";
+  }
+  function validate(d) {
+    let ok = true;
+    const bad = (el, cond) => { el.classList.toggle("is-invalid", cond); if (cond) ok = false; };
+    bad($("#cName"), !d.name);
+    bad($("#cEmail"), !/^\S+@\S+\.\S+$/.test(d.email));
+    const noScope = !d.need.length && !d.msg;
+    $("#briefChips").classList.toggle("is-invalid", noScope);
+    if (noScope) ok = false;
+    if (!ok) { note.style.color = "#ff5d73"; note.textContent = noScope ? "Pick at least one thing you need (or write it in Details), plus your name and a valid email." : "Please add your name and a valid email."; }
+    else note.style.color = "";
+    return ok;
+  }
+  const fullText = (d) => `Brief: ${briefSentence(d) || "—"}\n${d.msg ? "Details: " + d.msg + "\n" : ""}From: ${d.name} <${d.email}>`;
+  $("#waSend").addEventListener("click", () => {
+    const d = briefParts(); if (!validate(d)) return;
+    window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent("Hi Asiful,\n" + fullText(d))}`, "_blank", "noopener");
+    note.textContent = "Opening WhatsApp with your brief…";
+  });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const d = briefParts(); if (!validate(d)) return;
+    const btn = $("#briefSend");
+    if (!SITE.formEndpoint) {
+      // Be honest: nothing is sent from here until an endpoint exists.
+      note.style.color = "";
+      note.innerHTML = `Email sending isn't connected yet (no form endpoint configured) — opening your mail app with the brief instead. WhatsApp works right now.`;
+      window.location.href = `mailto:${SITE.email}?subject=${encodeURIComponent(briefSentence(d) || "Project brief")}&body=${encodeURIComponent(fullText(d))}`;
+      return;
+    }
+    btn.disabled = true; note.style.color = ""; note.textContent = "Sending…";
+    try {
+      const res = await fetch(SITE.formEndpoint, {
+        method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ name: d.name, email: d.email, brief: briefSentence(d), need: d.need.join(", "), timeline: d.time, message: d.msg, _subject: briefSentence(d) || "Project brief" })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      note.textContent = `Sent — I'll reply to ${d.email}.`;
+      form.reset(); chips.forEach((b) => b.setAttribute("aria-pressed", "false")); times.forEach((b) => b.setAttribute("aria-checked", "false")); updateBrief();
+      note.textContent = `Sent — I'll reply to ${d.email}.`;
+    } catch (err) {
+      note.style.color = "#ff5d73";
+      note.textContent = `Couldn't send (${err.message}). Use WhatsApp or email me directly at ${SITE.email}.`;
+    } finally { btn.disabled = false; }
+  });
+  updateBrief();
+
+  // Talk mood: contact area in view, a field focused, or a contact link hovered
+  const contactSec = $("#contact");
+  new IntersectionObserver(([e]) => { moodHeld = e.isIntersecting && !document.body.classList.contains("stage-open") ? "talk" : "default"; robot(moodHeld); }, { threshold: 0.35 }).observe(contactSec);
+  contactSec.addEventListener("focusin", () => robot("talk"));
+  contactSec.addEventListener("mouseover", (e) => { if (e.target.closest(".contact-link, .bchip, .btn")) robot("talk"); });
 
   /* ---------- 3D tag sphere (skills) ---------- */
   (function tagSphere() {
@@ -205,43 +560,30 @@
     const tags = ["HTML5", "CSS3", "JavaScript", "React", "Tailwind", "PHP", "Laravel", "MySQL", "SQL", "Bootstrap", "jQuery", "REST API",
       "OpenAI API", "Git", "GitHub", "Blade", "Eloquent", "JSON", "AJAX", "MVC", "XAMPP", "VS Code", "Composer", "MS Access", "Responsive", "OOP"];
     const highlight = ["Laravel", "PHP", "JavaScript", "MySQL", "React", "Tailwind"];
-    const spans = tags.map((t) => {
-      const s = document.createElement("span");
-      s.textContent = t;
-      if (highlight.includes(t)) s.classList.add("hl");
-      el.appendChild(s); return s;
-    });
+    const spans = tags.map((t) => { const s = document.createElement("span"); s.textContent = t; if (highlight.includes(t)) s.classList.add("hl"); el.appendChild(s); return s; });
     const n = tags.length;
-    // Fibonacci sphere distribution
-    const pts = tags.map((_, i) => {
-      const phi = Math.acos(-1 + (2 * i + 1) / n), theta = Math.sqrt(n * Math.PI) * phi;
-      return { x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi) };
-    });
+    const pts = tags.map((_, i) => { const phi = Math.acos(-1 + (2 * i + 1) / n), theta = Math.sqrt(n * Math.PI) * phi; return { x: Math.cos(theta) * Math.sin(phi), y: Math.sin(theta) * Math.sin(phi), z: Math.cos(phi) }; });
     let ax = 0.003, ay = 0.004, dragging = false, lx = 0, ly = 0;
     const rotate = (p, a, b) => {
-      // rotate around X by a, then Y by b
       let y = p.y * Math.cos(a) - p.z * Math.sin(a), z = p.y * Math.sin(a) + p.z * Math.cos(a);
       let x = p.x * Math.cos(b) + z * Math.sin(b); z = -p.x * Math.sin(b) + z * Math.cos(b);
       p.x = x; p.y = y; p.z = z;
     };
     el.addEventListener("mousemove", (e) => {
-      if (dragging) return;
+      if (dragging || reduceMotion) return;
       const r = el.getBoundingClientRect();
-      ay = ((e.clientX - r.left) / r.width - 0.5) * 0.03;
-      ax = -((e.clientY - r.top) / r.height - 0.5) * 0.03;
+      ay = ((e.clientX - r.left) / r.width - 0.5) * 0.03; ax = -((e.clientY - r.top) / r.height - 0.5) * 0.03;
     });
     el.addEventListener("pointerdown", (e) => { dragging = true; lx = e.clientX; ly = e.clientY; el.setPointerCapture(e.pointerId); });
-    el.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
-      ay = (e.clientX - lx) * 0.004; ax = -(e.clientY - ly) * 0.004; lx = e.clientX; ly = e.clientY;
-    });
+    el.addEventListener("pointermove", (e) => { if (!dragging) return; ay = (e.clientX - lx) * 0.004; ax = -(e.clientY - ly) * 0.004; lx = e.clientX; ly = e.clientY; });
     el.addEventListener("pointerup", () => (dragging = false));
     let visible = true;
     new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(el);
+    // reduced motion: lay the sphere out once at a readable angle; still draggable
+    if (reduceMotion) { ax = 0; ay = 0; pts.forEach((p) => rotate(p, 0.35, 0.6)); }
     (function frame() {
-      if (visible) {
-        const R = el.clientWidth / 2 - 40;
-        const fs = Math.max(12, el.clientWidth / 26);
+      if (visible && (!reduceMotion || dragging || Math.abs(ax) + Math.abs(ay) > 0)) {
+        const R = el.clientWidth / 2 - 40, fs = Math.max(12, el.clientWidth / 26);
         pts.forEach((p, i) => {
           rotate(p, ax, ay);
           const scale = (p.z + 2) / 3;
@@ -250,35 +592,15 @@
           spans[i].style.fontSize = fs + "px";
           spans[i].style.zIndex = Math.round((p.z + 1) * 100);
         });
-        if (!dragging) { ax *= 0.98; ay *= 0.98; if (Math.abs(ax) + Math.abs(ay) < 0.004) { ax += 0.0006; ay += 0.0012; } }
+        if (!dragging) {
+          ax *= 0.98; ay *= 0.98;
+          if (!reduceMotion && Math.abs(ax) + Math.abs(ay) < 0.004) { ax += 0.0006; ay += 0.0012; }
+          if (reduceMotion && Math.abs(ax) + Math.abs(ay) < 0.0005) { ax = 0; ay = 0; }
+        }
       }
       requestAnimationFrame(frame);
     })();
+    // first paint under reduced motion
+    if (reduceMotion) { ax = 0.00001; }
   })();
-
-  /* ---------- Contact form (no backend: opens Email / WhatsApp) ---------- */
-  const form = $("#contactForm"), note = $("#formNote");
-  function readForm() {
-    const name = $("#cName"), email = $("#cEmail"), msg = $("#cMsg");
-    let ok = true;
-    [name, msg].forEach((f) => { const bad = !f.value.trim(); f.classList.toggle("is-invalid", bad); if (bad) ok = false; });
-    const badEmail = !/^\S+@\S+\.\S+$/.test(email.value.trim());
-    email.classList.toggle("is-invalid", badEmail); if (badEmail) ok = false;
-    if (!ok) { note.textContent = "Please fill in your name, a valid email and a message."; note.style.color = "#ff5d73"; return null; }
-    note.style.color = "";
-    return { name: name.value.trim(), email: email.value.trim(), subject: $("#cSubject").value.trim() || "Project inquiry", msg: msg.value.trim() };
-  }
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const d = readForm(); if (!d) return;
-    const body = `${d.msg}\n\n— ${d.name}\n${d.email}`;
-    window.location.href = `mailto:asifulmowla231@gmail.com?subject=${encodeURIComponent(d.subject)}&body=${encodeURIComponent(body)}`;
-    note.textContent = "Opening your email app…";
-  });
-  $("#waSend").addEventListener("click", () => {
-    const d = readForm(); if (!d) return;
-    const text = `Hi Asiful, I'm ${d.name} (${d.email}).\n\n*${d.subject}*\n${d.msg}`;
-    window.open(`https://wa.me/8801745513701?text=${encodeURIComponent(text)}`, "_blank", "noopener");
-    note.textContent = "Opening WhatsApp…";
-  });
 })();

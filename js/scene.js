@@ -399,6 +399,12 @@ if (renderer) {
   const dummy = new THREE.Object3D(), euler = new THREE.Euler(0, 0, 0, "YXZ"), goalQ = new THREE.Quaternion(), invQ = new THREE.Quaternion();
   let nextBlink = 2, blinkAt = -10, happy = 1, surprise = 0, smile = 0, eyeSize = 1;
 
+  /* ---------- Intent: main.js tells the robot whether the visitor is reading work or starting to talk ---------- */
+  let mood = "default", focus = 0, talk = 0;              // focus / talk ease 0→1
+  document.addEventListener("robot:mood", (e) => { mood = e.detail || "default"; });
+  const STILL = new THREE.Euler(0.1, -0.62, 0.07, "YXZ");  // reduced motion: strong three-quarter pose
+  let stillFrames = 0, lastRenderedScroll = -1;
+
   const clock = new THREE.Clock();
   let running = true;
   document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) { clock.getDelta(); loop(); } });
@@ -407,7 +413,6 @@ if (renderer) {
     if (!running) return;
     const dt = Math.min(clock.getDelta(), 0.1);
     const t = clock.elapsedTime;
-    const speed = reduceMotion ? 0.2 : 1;
     const vh = window.innerHeight, vw = window.innerWidth, mobile = isMobile();
     const K = (rate) => 1 - Math.exp(-rate * dt);                     // frame-rate independent easing factor
 
@@ -415,18 +420,18 @@ if (renderer) {
     mouse.y += (mouse.ty - mouse.y) * K(3);
     smoothScroll += (scrollY - smoothScroll) * K(5);
     vel = (smoothScroll - prevScroll) / Math.max(dt, 0.001); prevScroll = smoothScroll;
-    spin += vel * 0.00015 * speed;                                  // scroll speed adds a little extra spin to the pieces
+    spin += vel * 0.00015;                                  // scroll speed adds a little extra spin to the pieces
 
     const heroProgress = clamp(smoothScroll / vh, 0, 1);
 
     // Camera rides down the page 1:1 with the scroll
     camera.position.y = -smoothScroll * upp;
-    camera.position.x = mouse.x * 0.3;
+    camera.position.x = reduceMotion ? 0 : mouse.x * 0.3;
     camera.lookAt(camera.position.x * 0.5, camera.position.y, 0);
 
     /* ---- Robot placement: beside the hero text, then parks at the right edge and keeps watching ---- */
     group.position.x = lerp(baseX, Math.max(baseX, 2) + 4.2, heroProgress);
-    group.position.y = baseY * (1 - heroProgress) + Math.sin(t * 0.8 * speed) * 0.08 - heroProgress * 0.4 + camera.position.y;
+    group.position.y = baseY * (1 - heroProgress) + (reduceMotion ? 0 : Math.sin(t * 0.8) * 0.08) - heroProgress * 0.4 + camera.position.y;
     group.position.z = -heroProgress * 3;
     group.scale.setScalar(baseScale * (1 - heroProgress * 0.45));
     group.updateMatrixWorld();
@@ -435,15 +440,21 @@ if (renderer) {
     const idleFor = (performance.now() - lastMove) / 1000;
     let idle = idleFor > (isTouch ? 2.5 : 3.5);
     if (!isTouch && heroProgress < 0.6) { ndc.set(mouse.tx, mouse.ty); raycaster.setFromCamera(ndc, camera); if (raycaster.intersectObject(ball, false).length) idle = false; }
+    focus += ((mood === "work" ? 1 : 0) - focus) * K(4);
+    talk += ((mood === "talk" ? 1 : 0) - talk) * K(4);
     let lx = mouse.tx, ly = mouse.ty;
-    if (idle) { lx = Math.sin(t * 0.45) * 0.75 + Math.sin(t * 1.7) * 0.08; ly = Math.cos(t * 0.33) * 0.35; }
+    if (idle && !reduceMotion) { lx = Math.sin(t * 0.45) * 0.75 + Math.sin(t * 1.7) * 0.08; ly = Math.cos(t * 0.33) * 0.35; }
     ndc.set(lx, ly); raycaster.setFromCamera(ndc, camera); raycaster.ray.intersectPlane(lookPlane, lookTarget);
     head.getWorldPosition(headWorld);
     dummy.position.copy(headWorld); dummy.lookAt(lookTarget);
     euler.setFromQuaternion(dummy.quaternion, "YXZ");
     euler.y = clamp(euler.y, -1.05, 1.05); euler.x = clamp(euler.x, -0.6, 0.55); euler.z = -euler.y * 0.12;
+    euler.x -= focus * 0.14;                                         // work: lean in
+    euler.x += talk * Math.sin(t * 2.4) * 0.07;                      // talk: a small nod
+    euler.y += talk * Math.sin(t * 1.3) * 0.05;
+    if (reduceMotion) euler.copy(STILL);                             // reduced motion: hold the still
     goalQ.setFromEuler(euler);
-    head.quaternion.slerp(goalQ, K(idle ? 1.8 : 5.3) * (reduceMotion ? 0.5 : 1));
+    head.quaternion.slerp(goalQ, K(idle ? 1.8 : 5.3));
 
     // Pupils lead the head a little
     dir.copy(lookTarget).sub(headWorld).normalize(); invQ.copy(head.quaternion).invert(); dir.applyQuaternion(invQ);
@@ -451,28 +462,34 @@ if (renderer) {
 
     // Expressions: hover the robot → surprised; hover a button → big smile; idle → happy closed eyes (default look)
     let over = false;
-    if (!isTouch && heroProgress < 0.6) { ndc.set(mouse.tx, mouse.ty); raycaster.setFromCamera(ndc, camera); over = raycaster.intersectObjects([ball, face], false).length > 0; }
+    if (!isTouch && !reduceMotion && heroProgress < 0.6) { ndc.set(mouse.tx, mouse.ty); raycaster.setFromCamera(ndc, camera); over = raycaster.intersectObjects([ball, face], false).length > 0; }
     surprise += ((over ? 1 : 0) - surprise) * K(7.7);
-    smile += ((hoverBtn && !over ? 1 : 0) - smile) * K(6.3);
-    const happyTarget = over ? 0 : (idle || hoverBtn || idleFor > 1.6) ? 1 : 0;   // eyes open to track while you move the mouse
+    const smileTarget = over ? 0 : mood === "talk" ? 1 : mood === "work" ? 0 : (hoverBtn ? 1 : 0);
+    smile += (smileTarget - smile) * K(6.3);
+    // eyes: work → round, focused and tracking · talk → happy arcs · default → arcs at rest, round while you move the mouse
+    let happyTarget = over ? 0 : mood === "work" ? 0 : mood === "talk" ? 1 : (idle || hoverBtn || idleFor > 1.6) ? 1 : 0;
+    if (reduceMotion) happyTarget = 1;
     happy += (happyTarget - happy) * K(6.3);
 
     // Blink (only while the round eyes are open)
-    if (t > nextBlink) { blinkAt = t; nextBlink = t + (Math.random() < 0.2 ? 0.3 : 2 + Math.random() * 3.5); }
+    if (t > nextBlink) { blinkAt = t; nextBlink = t + (Math.random() < 0.2 ? 0.3 : (mood === "work" ? 1.2 : 2) + Math.random() * 3.5); }
     const bp = (t - blinkAt) / 0.16;
-    const lidOpen = bp >= 0 && bp < 1 ? Math.max(Math.abs(Math.cos(bp * Math.PI)), 0.06) : 1;
-    eyeSize += ((1 + surprise * 0.3) - eyeSize) * K(9.8);
+    const lidOpen = reduceMotion ? 1 : (bp >= 0 && bp < 1 ? Math.max(Math.abs(Math.cos(bp * Math.PI)), 0.06) : 1);
+    eyeSize += ((1 + surprise * 0.3 + focus * 0.12) - eyeSize) * K(9.8);
+    // work: small reading saccades
+    const sacc = focus * (Math.sin(t * 7.3) * 0.012 + Math.sin(t * 2.1) * 0.02);
     eyes.forEach((e) => {
       e.round.visible = happy < 0.96;
       e.arc.visible = happy > 0.04;
       e.round.scale.set(eyeSize, Math.max(eyeSize * lidOpen * (1 - happy), 0.001), 1);
       e.arc.scale.set(Math.max(happy, 0.001) * (1 + smile * 0.15), Math.max(happy, 0.001) * (1 + Math.sin(t * 2) * 0.03), 1);
-      e.pupil.position.x += (px - e.pupil.position.x) * K(13); e.pupil.position.y += (py - e.pupil.position.y) * K(13);
+      e.pupil.position.x += (px + sacc - e.pupil.position.x) * K(13); e.pupil.position.y += (py - e.pupil.position.y) * K(13);
       e.pupil.scale.setScalar(1 - surprise * 0.3);
       e.glow.material.opacity = e.glow.userData.base * (0.8 + surprise * 0.5);
     });
     // Mouth
-    smileArc.scale.set(Math.max((1 + smile * 0.5) * (1 - surprise), 0.001), Math.max((1 + smile * 0.6) * (1 - surprise), 0.001), 1);
+    // mouth: smile widens on talk, flattens to a thinking line on work
+    smileArc.scale.set(Math.max((1 + smile * 0.5) * (1 - surprise), 0.001), Math.max((1 + smile * 0.6 - focus * 0.7) * (1 - surprise), 0.001), 1);
     oMouth.scale.setScalar(Math.max(surprise, 0.001)); oMouth.visible = surprise > 0.03; smileArc.visible = surprise < 0.97;
 
     // Dim the robot once you scroll past the hero so the content stays readable
@@ -480,12 +497,13 @@ if (renderer) {
     lights.forEach(([l, b]) => (l.intensity = b));
     envMats.forEach(([m, b]) => (m.envMapIntensity = b * lerp(1, 0.55, heroProgress)));
     led.opacity = dim;
-    const pulse = 0.85 + 0.15 * Math.sin(t * 3);
-    glows.forEach((g) => (g.material.opacity = g.userData.base * pulse));
-    ringGlow.material.opacity = 0.16 * dim * pulse;
+    const pulse = reduceMotion ? 1 : 0.85 + 0.15 * Math.sin(t * (3 + focus * 4));
+    glows.forEach((g) => (g.material.opacity = g.userData.base * pulse * (1 + focus * 0.5)));
+    ringGlow.material.opacity = 0.16 * dim * pulse * (1 + focus * 1.2 + talk * 0.4);
     moon.material.opacity = dim; ring1.material.opacity = ring2.material.opacity = 0.1 * dim;
-    ring1.rotation.z = t * 0.2 * speed; ring2.rotation.z = -t * 0.15 * speed;
-    const a = t * 0.7 * speed, tilt = Math.PI / 2.12;
+    const tAnim = reduceMotion ? 1.3 : t;
+    ring1.rotation.z = tAnim * 0.2; ring2.rotation.z = -tAnim * 0.15;
+    const a = tAnim * 0.7, tilt = Math.PI / 2.12;
     moon.position.set(Math.cos(a) * 3.0, Math.sin(a) * 3.0 * Math.cos(tilt), Math.sin(a) * 3.0 * Math.sin(tilt));
 
     /* ---- Scroll-triggered set pieces ---- */
@@ -503,16 +521,22 @@ if (renderer) {
       // anchor: xFrac across the viewport, yPx below the section's top (document position → world units)
       p.g.position.set((xFrac - 0.5) * vw * upp, -((r.top + scrollY) + yPx) * upp + visibleH / 2, 0);
       p.g.scale.setScalar(baseScale);
-      p.update(p, { enter: reduceMotion ? 1 : p.enter, prog, t: t * speed, vel, spin, baseScale });
+      p.update(p, { enter: reduceMotion ? 1 : p.enter, prog: reduceMotion ? 0.5 : prog, t: reduceMotion ? 1.3 : t, vel, spin: reduceMotion ? 0 : spin, baseScale });
     });
 
-    particles.rotation.y = 0; particles.position.x = Math.sin(t * 0.05) * 0.3;
-    floaters.forEach((m) => {
-      m.rotation.x += (0.008 * m.userData.speed + Math.abs(vel) * 0.00002) * speed;
-      m.rotation.y += (0.012 * m.userData.speed + Math.abs(vel) * 0.00003) * speed;
+    particles.position.x = reduceMotion ? 0 : Math.sin(t * 0.05) * 0.3;
+    if (!reduceMotion) floaters.forEach((m) => {
+      m.rotation.x += 0.008 * m.userData.speed + Math.abs(vel) * 0.00002;
+      m.rotation.y += 0.012 * m.userData.speed + Math.abs(vel) * 0.00003;
       m.position.y = m.userData.baseY + Math.sin(t * m.userData.speed + m.userData.offset) * 0.4;
     });
 
+    if (reduceMotion) {
+      // nothing moves on its own: render while the pose settles, then only when the scroll position changes
+      const settled = stillFrames++ > 150;
+      if (settled && Math.abs(scrollY - lastRenderedScroll) < 0.5 && Math.abs(smoothScroll - scrollY) < 0.5) { requestAnimationFrame(loop); return; }
+      lastRenderedScroll = scrollY;
+    }
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
   }
