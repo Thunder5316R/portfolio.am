@@ -310,7 +310,31 @@ main, footer, nav { position: relative; z-index: 2; }
 }
 .about-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: center top; border-radius: 50%; }
 
+/* ---------- Hero award pill ---------- */
+.status-pill--award { color: var(--accent); border-color: rgba(var(--accent-rgb), .4); background: rgba(var(--accent-rgb), .07); transition: all .25s; }
+.status-pill--award i { font-size: .9rem; }
+.status-pill--award:hover { background: rgba(var(--accent-rgb), .14); border-color: var(--accent); transform: translateY(-2px); }
+
 /* ---------- Certifications & awards ---------- */
+.award-card--featured {
+  position: relative; padding: 2rem; gap: 1.5rem;
+  border-color: rgba(var(--accent-rgb), .35);
+  background: linear-gradient(135deg, rgba(var(--accent-rgb), .09), var(--card) 45%);
+  box-shadow: 0 0 60px rgba(var(--accent-rgb), .08);
+}
+.award-card--featured::after {
+  content: "Featured"; position: absolute; top: 1.2rem; right: 1.4rem;
+  font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase;
+  color: #0c0d10; background: var(--accent); padding: 4px 10px; border-radius: 999px;
+}
+.award-card--featured h4 { font-size: 1.45rem; }
+.award-card--featured p { font-size: 1rem; max-width: 760px; }
+.award-icon--lg { flex-basis: 64px; height: 64px; font-size: 1.7rem; border-radius: 16px; }
+@media (max-width: 575px) {
+  .award-card--featured { flex-direction: column; padding: 1.5rem; }
+  .award-card--featured::after { position: static; order: -1; align-self: flex-start; }
+}
+
 .sub-title { font-size: clamp(1.5rem, 3vw, 2.1rem); font-weight: 700; letter-spacing: -0.02em; margin: 4.5rem 0 1.6rem; }
 .award-card {
   display: flex; gap: 1.1rem; align-items: flex-start; height: 100%; padding: 1.5rem;
