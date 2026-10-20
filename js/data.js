@@ -45,6 +45,7 @@ window.ROUTES = [
    page       : a separate case-study page (e.g. "case-study.html") — the card links there
    featured   : true → full-width card at the top of the grid
    phones     : [before, after] screenshot paths for the "phones" still (skeleton shows until the files exist)
+   kind       : "fun" → small card in the "Playground" row under the main grid (no stage; links straight to the live app)
    ========================================================== */
 window.PROJECTS = [
   {
@@ -150,5 +151,21 @@ window.PROJECTS = [
     live: "https://thunder5316r.github.io/portfolio.am/",
     liveLabel: "Live site",
     github: "https://github.com/Thunder5316R/portfolio.am"
+  },
+  {
+    // Small fun project — shown in the "Playground" row, not in the main grid
+    slug: "cuber",
+    kind: "fun",
+    title: "Rubik Ring Lab",
+    subtitle: "Cuber",
+    short: "A playable 3×3×3 Rubik's cube in the browser. Every layer is also drawn as a ring of beads you can drag, and the lab shows the order and cycle structure of whatever state you're in.",
+    desc: "A playable 3×3×3 Rubik's cube in the browser. Every layer is also drawn as a ring of beads you can drag, and the lab shows the order and cycle structure of whatever state you're in.",
+    tags: ["Three.js", "JavaScript", "3D", "Permutations"],
+    category: ["frontend"],
+    badge: "Fun · 3D",
+    image: "assets/projects/cuber.jpg",
+    live: "https://thunder5316r.github.io/Cuber/",
+    liveLabel: "Play it",
+    github: "https://github.com/Thunder5316R/Cuber"
   }
 ];

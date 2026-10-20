@@ -256,7 +256,7 @@ if (renderer) {
   });
 
   // 04 PROJECTS — chrome torus knot that grows in and twists with the scroll
-  piece("projects", { x: 0.82, yPx: 130, fromBottom: true, xm: 0.78, ymPx: 20, scale: 0.75, scaleM: 0.45 }, (g, p) => {
+  piece("projects", { x: 0.82, yPx: 30, fromBottom: true, xm: 0.78, ymPx: 20, scale: 0.75, scaleM: 0.45 }, (g, p) => {
     const geo = new THREE.TorusKnotGeometry(0.95, 0.28, 180, 24, 2, 3);
     p.knot = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xb8bcc8, metalness: 1, roughness: 0.2, envMapIntensity: 1.1 }));
     p.wire = new THREE.Mesh(new THREE.TorusKnotGeometry(1.0, 0.33, 90, 12, 2, 3), new THREE.MeshBasicMaterial({ color: ACCENT, wireframe: true, transparent: true, opacity: 0.12 }));

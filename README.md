@@ -41,6 +41,7 @@ Use any local server instead:
 
 ## Common edits
 - **Add / edit a project**: edit `js/data.js`. Each project has `stack` (the request-path strip), `problem` / `constraint` / `decision`, and `proof` (only measured numbers — leave `[]` otherwise). Put a screenshot (about 1280×800) in `assets/projects/` and set `image`; with no image the stage draws the composed UI still named in `still`.
+- **Small fun projects**: add an entry with `kind: "fun"` in `js/data.js` — it shows in the "Playground" row under the main grid, with a thumbnail from `assets/projects/` and Play / Source links.
 - **Link states**: `live` → "Live", `github` → "Source", neither → "Request demo" (which pre-fills the contact brief). Deep link: `#project-<slug>`.
 - **Hero terminal routes**: `window.ROUTES` in `js/data.js` — keep them real.
 - **Make the contact form send email**: create a free form at formspree.io, then set `formEndpoint` in `js/data.js` to `https://formspree.io/f/<your-id>`. Until then the form says email isn't connected and opens the mail app; WhatsApp always works.

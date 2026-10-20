@@ -260,7 +260,7 @@
   const grid = $("#projectGrid");
   const stateOf = (p) => (p.page ? { key: "case", label: "Case study" } : p.live ? { key: "live", label: "Live" } : p.github ? { key: "source", label: "Source" } : { key: "request", label: "Request demo" });
   // projects with their own page don't open in the stage
-  const STAGEABLE = PROJECTS.map((p, i) => (p.page ? -1 : i)).filter((i) => i >= 0);
+  const STAGEABLE = PROJECTS.map((p, i) => (p.page || p.kind === "fun" ? -1 : i)).filter((i) => i >= 0);
   const stageStep = (dir) => { const k = STAGEABLE.indexOf(stageIndex); renderStage(STAGEABLE[(k + dir + STAGEABLE.length) % STAGEABLE.length]); };
   const linkHtml = (p) => {
     const a = [];
@@ -270,7 +270,9 @@
     return a.join("");
   };
 
+  const funGrid = $("#funGrid");
   PROJECTS.forEach((p, i) => {
+    if (p.kind === "fun") { renderFun(p); return; }
     const col = document.createElement("div");
     col.className = (p.featured ? "col-12 project-col--featured" : "col-md-6") + " project-col reveal";
     col.dataset.category = (p.category || []).join(" ");
@@ -315,9 +317,7 @@
       $$(".project-col").forEach((col) => {
         const match = f === "all" || col.dataset.category.split(" ").includes(f);
         col.classList.toggle("ghost", !match);
-        const card = col.querySelector(".project-card");
-        card.setAttribute("aria-disabled", !match);
-        card.tabIndex = match ? 0 : -1;
+        col.inert = !match;                                  // ghosts leave the tab order and can't be clicked
       });
       robot("work", 2000);
     })
@@ -335,12 +335,38 @@
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!card.closest(".ghost")) openStage(+card.dataset.index, card); }
   });
   grid.addEventListener("mouseover", (e) => { if (e.target.closest(".project-card")) robot("work"); });
+  if (funGrid) funGrid.addEventListener("mouseover", (e) => { if (e.target.closest(".fun-card")) robot("work"); });
   grid.addEventListener("mouseleave", () => robot(moodHeld));
   grid.addEventListener("focusin", (e) => { if (e.target.closest(".project-card")) robot("work"); });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-request]"); if (!b) return;
     requestDemo(b.dataset.request);
   });
+
+  /* Small & fun projects: compact card, straight to the live app */
+  function renderFun(p) {
+    if (!funGrid) return;
+    $("#funWrap").hidden = false;
+    const col = document.createElement("div");
+    col.className = "col-12 project-col fun-col";
+    col.dataset.category = (p.category || []).join(" ");
+    const play = p.live ? `<a href="${esc(p.live)}" target="_blank" rel="noopener"><i class="bi bi-play-circle"></i> ${esc(p.liveLabel || "Live")}</a>` : "";
+    const src = p.github ? `<a href="${esc(p.github)}" target="_blank" rel="noopener"><i class="bi bi-github"></i> Source code</a>` : "";
+    col.innerHTML = `
+      <article class="fun-card">
+        <a class="fun-thumb" href="${esc(p.live || p.github || "#")}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <img src="${esc(p.image)}" alt="" loading="lazy" decoding="async">
+        </a>
+        <div class="fun-body">
+          <div class="tl-meta mono">${esc(p.badge || "")}${p.subtitle ? ` · <span class="text-muted-2">${esc(p.subtitle)}</span>` : ""}</div>
+          <h3><a href="${esc(p.live || p.github || "#")}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
+          <p>${esc(p.short || p.desc)}</p>
+          <div class="tag-row mono">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+          <div class="project-links mono">${play}${src}</div>
+        </div>
+      </article>`;
+    funGrid.appendChild(col);
+  }
 
   /* Composed UI stills — CSS-drawn, specific to each project (never a stock photo) */
   function stillHtml(p, mini) {
@@ -470,6 +496,7 @@
     const m = location.hash.match(/^#project-([\w-]+)$/); if (!m) return;
     const i = PROJECTS.findIndex((p) => p.slug === m[1]); if (i < 0) return;
     if (PROJECTS[i].page) { location.href = PROJECTS[i].page; return; }
+    if (PROJECTS[i].kind === "fun") { $("#funWrap").scrollIntoView(); return; }
     $("#projects").scrollIntoView(); openStage(i, null);
   };
   window.addEventListener("hashchange", openFromHash);
