@@ -52,25 +52,7 @@
   else window.addEventListener("load", finishLoading);
   setTimeout(finishLoading, 5000);
 
-  /* ---------- EN / BN — chrome labels only ---------- */
-  const I18N = {
-    en: { about: "About", skills: "Skills", services: "Services", projects: "Projects", journey: "Journey", contact: "Contact", hire: "Hire me", work: "View my work", talk: "Let's talk", top: "Back to top" },
-    bn: { about: "পরিচিতি", skills: "দক্ষতা", services: "সেবা", projects: "প্রজেক্ট", journey: "যাত্রা", contact: "যোগাযোগ", hire: "হায়ার করুন", work: "আমার কাজ দেখুন", talk: "কথা বলি", top: "উপরে যান" }
-  };
-  function setLang(lang) {
-    const dict = I18N[lang] || I18N.en;
-    $$("[data-i18n]").forEach((el) => { el.textContent = dict[el.dataset.i18n] ?? el.textContent; el.setAttribute("lang", lang); });
-    $$(".lang-toggle button").forEach((b) => { const on = b.dataset.lang === lang; b.classList.toggle("active", on); b.setAttribute("aria-pressed", on); });
-    document.documentElement.dataset.lang = lang;
-    try { localStorage.setItem("chrome-lang", lang); } catch (e) { /* private mode */ }
-  }
-  $$(".lang-toggle button").forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
-  try { const saved = localStorage.getItem("chrome-lang"); if (saved && I18N[saved]) setLang(saved); } catch (e) { /* ignore */ }
-
-  /* ---------- Navbar ---------- */
-  const nav = $("#mainNav");
-  const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 40);
-  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  /* ---------- Navbar section spy (EN/BN + scroll state live in chrome.js) ---------- */
   const sections = $$("main section[id]");
   const navLinks = $$(".nav-link");
   const spy = new IntersectionObserver((entries) => {
@@ -79,10 +61,6 @@
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
   sections.forEach((s) => spy.observe(s));
-  $$("#navMenu a").forEach((a) => a.addEventListener("click", () => {
-    const menu = $("#navMenu");
-    if (menu.classList.contains("show") && window.bootstrap) bootstrap.Collapse.getOrCreateInstance(menu).hide();
-  }));
 
   /* ---------- Hero: typed line once → route terminal ---------- */
   const typed = $("#typed"), typedCaret = $("#typedCaret");
@@ -145,7 +123,6 @@
   const fmtDhaka = () => new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: SITE.timezone || "Asia/Dhaka" });
   const updateTime = () => { const t = fmtDhaka(); if (timeEl) timeEl.textContent = t; if (overlapNow) overlapNow.textContent = t; };
   updateTime(); setInterval(updateTime, 30000);
-  $("#year").textContent = new Date().getFullYear();
 
   /* ---------- Working-hour overlap bar ---------- */
   (function overlapBar() {
@@ -281,7 +258,10 @@
   /* ---------- Projects: cards, ghost filters, case-study stage ---------- */
   const PROJECTS = window.PROJECTS || [];
   const grid = $("#projectGrid");
-  const stateOf = (p) => (p.live ? { key: "live", label: "Live" } : p.github ? { key: "source", label: "Source" } : { key: "request", label: "Request demo" });
+  const stateOf = (p) => (p.page ? { key: "case", label: "Case study" } : p.live ? { key: "live", label: "Live" } : p.github ? { key: "source", label: "Source" } : { key: "request", label: "Request demo" });
+  // projects with their own page don't open in the stage
+  const STAGEABLE = PROJECTS.map((p, i) => (p.page ? -1 : i)).filter((i) => i >= 0);
+  const stageStep = (dir) => { const k = STAGEABLE.indexOf(stageIndex); renderStage(STAGEABLE[(k + dir + STAGEABLE.length) % STAGEABLE.length]); };
   const linkHtml = (p) => {
     const a = [];
     if (p.live) a.push(`<a href="${esc(p.live)}" target="_blank" rel="noopener" data-stop><i class="bi bi-box-arrow-up-right"></i> ${esc(p.liveLabel || "Live site")}</a>`);
@@ -292,10 +272,27 @@
 
   PROJECTS.forEach((p, i) => {
     const col = document.createElement("div");
-    col.className = "col-md-6 project-col reveal";
+    col.className = (p.featured ? "col-12 project-col--featured" : "col-md-6") + " project-col reveal";
     col.dataset.category = (p.category || []).join(" ");
     const st = stateOf(p);
     const thumb = p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)} screenshot" loading="lazy">` : `<div class="thumb-art thumb-art--${esc(p.still)}">${stillHtml(p, true)}</div>`;
+    if (p.page) {
+      // a real link to the case-study page
+      col.innerHTML = `
+      <a class="project-card project-card--page tilt" href="${esc(p.page)}" data-index="${i}" aria-label="${esc(p.title)} — read the case study">
+        <div class="project-thumb">${thumb}<span class="project-badge mono">${esc(p.badge || "")}</span><span class="project-state mono state-${st.key}">${st.label}</span></div>
+        <div class="project-body">
+          <div class="tl-meta mono">Featured case study</div>
+          <h3>${esc(p.title)}</h3>
+          <p>${esc(p.short || p.desc)}</p>
+          <div class="tag-row mono">${p.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
+          <div class="project-links mono">${p.note ? `<span class="private"><i class="bi bi-shield-lock"></i> ${esc(p.note)}</span>` : ""}<span class="open-case ms-auto">Read case study <i class="bi bi-arrow-right"></i></span></div>
+        </div>
+      </a>`;
+      grid.appendChild(col);
+      if (window.AM) window.AM.guardImages(col);
+      return;
+    }
     col.innerHTML = `
       <article class="project-card tilt" role="button" tabindex="0" aria-haspopup="dialog" data-index="${i}" aria-label="${esc(p.title)} — open case study">
         <div class="project-thumb">${thumb}<span class="project-badge mono">${esc(p.badge || "")}</span><span class="project-state mono state-${st.key}">${st.label}</span></div>
@@ -318,7 +315,9 @@
       $$(".project-col").forEach((col) => {
         const match = f === "all" || col.dataset.category.split(" ").includes(f);
         col.classList.toggle("ghost", !match);
-        col.querySelector(".project-card").setAttribute("aria-disabled", !match);
+        const card = col.querySelector(".project-card");
+        card.setAttribute("aria-disabled", !match);
+        card.tabIndex = match ? 0 : -1;
       });
       robot("work", 2000);
     })
@@ -328,10 +327,11 @@
   grid.addEventListener("click", (e) => {
     if (e.target.closest("[data-stop]")) return;
     const card = e.target.closest(".project-card"); if (!card || card.closest(".ghost")) return;
+    if (card.tagName === "A") return;                     // case-study page: let the link navigate
     openStage(+card.dataset.index, card);
   });
   grid.addEventListener("keydown", (e) => {
-    const card = e.target.closest(".project-card"); if (!card || e.target !== card) return;
+    const card = e.target.closest(".project-card"); if (!card || e.target !== card || card.tagName === "A") return;
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!card.closest(".ghost")) openStage(+card.dataset.index, card); }
   });
   grid.addEventListener("mouseover", (e) => { if (e.target.closest(".project-card")) robot("work"); });
@@ -376,8 +376,22 @@
         <div class="ui-filters"><span class="on">All</span><span>Bags</span><span>Belts</span><span>Wallets</span><span>Footwear</span></div>
         <div class="ui-grid">${[1, 2, 3, 4, 5, 6].map((n) => `<div class="ui-prod p${n}"><i></i><span class="ui-line w70"></span><span class="ui-line w40"></span></div>`).join("")}</div>
       </div>`;
+    if (p.still === "phones") return phonePair(p.phones || [], true);
     return `<div class="ui" aria-hidden="true"></div>`;
   }
+  // before / after phones: real screenshots when present, wireframe placeholder otherwise
+  function phonePair(src, mini) {
+    const one = (path, kind, label) => `
+      <figure class="ba-phone ba-phone--${kind}">
+        <div class="iphone"><div class="iphone-screen shot">
+          <div class="ph ph--${kind}" aria-hidden="true">${phoneSkeleton(kind)}</div>
+          ${path ? `<img src="${esc(path)}" alt="${esc(label)} screenshot" loading="lazy" decoding="async">` : ""}
+        </div></div>
+        <figcaption class="mono">${esc(label)}</figcaption>
+      </figure>`;
+    return `<div class="ba${mini ? " ba--mini" : ""}">${one(src[0], "before", "Before")}${one(src[1], "after", "After")}</div>`;
+  }
+  function phoneSkeleton(kind) { return window.AM && window.AM.phoneSkeleton ? window.AM.phoneSkeleton(kind) : ""; }
 
   /* ---------- Case-study stage ---------- */
   const stage = $("#stage"), stageDevice = $("#stageDevice"), stageArch = $("#stageArch"), stagePcd = $("#stagePcd"), stageProof = $("#stageProof");
@@ -392,7 +406,7 @@
     $("#stageTags").innerHTML = p.tags.map((t) => `<span>${esc(t)}</span>`).join("");
     const st = stateOf(p);
     $("#stageActions").innerHTML = (st.key === "request" ? "" : `<span class="state-pill state-${st.key}"><i></i>${st.label}</span>`) + linkHtml(p).replace(/data-stop/g, "");
-    $("#stageCount").textContent = `${i + 1} / ${PROJECTS.length}`;
+    $("#stageCount").textContent = `${STAGEABLE.indexOf(i) + 1} / ${STAGEABLE.length}`;
     // device frame
     const url = p.live ? p.live.replace(/^https?:\/\//, "") : (p.slug === "portfolio" ? "thunder5316r.github.io/portfolio.am" : "localhost:8000 · " + p.slug);
     stageDevice.innerHTML = `
@@ -436,13 +450,13 @@
   }
   $("#stageClose").addEventListener("click", closeStage);
   stage.addEventListener("click", (e) => { if (e.target === stage) closeStage(); });
-  $("#stagePrev").addEventListener("click", () => renderStage((stageIndex - 1 + PROJECTS.length) % PROJECTS.length));
-  $("#stageNext").addEventListener("click", () => renderStage((stageIndex + 1) % PROJECTS.length));
+  $("#stagePrev").addEventListener("click", () => stageStep(-1));
+  $("#stageNext").addEventListener("click", () => stageStep(1));
   document.addEventListener("keydown", (e) => {
     if (stage.hidden) return;
     if (e.key === "Escape") closeStage();
-    else if (e.key === "ArrowRight") renderStage((stageIndex + 1) % PROJECTS.length);
-    else if (e.key === "ArrowLeft") renderStage((stageIndex - 1 + PROJECTS.length) % PROJECTS.length);
+    else if (e.key === "ArrowRight") stageStep(1);
+    else if (e.key === "ArrowLeft") stageStep(-1);
     else if (e.key === "Tab") { // keep focus inside the dialog
       const f = $$("a[href], button:not([disabled]), [tabindex='0']", stage).filter((el) => el.offsetParent !== null);
       if (!f.length) return;
@@ -454,7 +468,9 @@
   // deep link: #project-<slug>
   const openFromHash = () => {
     const m = location.hash.match(/^#project-([\w-]+)$/); if (!m) return;
-    const i = PROJECTS.findIndex((p) => p.slug === m[1]); if (i >= 0) { $("#projects").scrollIntoView(); openStage(i, null); }
+    const i = PROJECTS.findIndex((p) => p.slug === m[1]); if (i < 0) return;
+    if (PROJECTS[i].page) { location.href = PROJECTS[i].page; return; }
+    $("#projects").scrollIntoView(); openStage(i, null);
   };
   window.addEventListener("hashchange", openFromHash);
   setTimeout(openFromHash, 600);

@@ -4,13 +4,18 @@ Personal portfolio built with **HTML, CSS (Bootstrap 5), JavaScript, Three.js an
 
 ## Structure
 ```
-index.html          → all page sections
-css/style.css       → theme & styles (colors at the top in :root)
+index.html          → home page (all sections)
+case-study.html     → full case study: Client Portal App Redesign (no 3D — loads light and fast)
+css/style.css       → theme & styles shared by both pages (colors at the top in :root)
+css/case-study.css  → styles only for case-study.html
 js/data.js          → CONTENT: site config (WhatsApp, email, form endpoint), hero routes, project case studies
+js/chrome.js        → shared nav: EN/BN labels, scroll state, mobile menu, image placeholders
+js/case-study.js    → case-study page: scroll reveals + the screen-recording video
 js/main.js          → UI: loader, EN/BN chrome, hero terminal, modules, project stages, brief form, overlap bar, skills sphere, robot moods
 js/scene.js         → Three.js scene: cute chrome robot that follows the cursor + one 3D piece per section that animates in on scroll
 assets/             → CV (Asiful-Mowla-CV.pdf), photo (profile.webp), link preview (og-image.jpg)
 assets/projects/    → project screenshots
+assets/case-study/  → case-study media (see the README in that folder for file names)
 ```
 
 ## Run locally
@@ -47,6 +52,11 @@ Use any local server instead:
 - **Stats**: the numbers live in the HTML (`.stat-num b` + `data-count`) so they never show 0; they count up only when motion is allowed.
 - **3D pieces per section**: each `piece("section-id", { x, yPx, scale ... })` block in `js/scene.js`.
 - **Change the accent color**: `--accent` / `--accent-rgb` in `css/style.css` and `ACCENT` in `js/scene.js`.
+
+## Case-study page
+- Media goes in `assets/case-study/` with the exact names listed in `assets/case-study/README.md` (before/after, walkthrough.mp4, design-system.png, screen-1…4). Until a file exists, a drawn wireframe shows in its place; on localhost it also shows the expected path.
+- `before.png` / `after.png` also appear on the featured card on the home page.
+- Text lives directly in `case-study.html`. The home-page card is the first entry in `js/data.js` (`page: "case-study.html"`, `featured: true`).
 
 ## Accessibility & motion
 - Everything interactive works from the keyboard: modules (Space/Enter), project cards (Enter opens the stage; Esc closes, ←/→ switch), chips, the timeline radiogroup (arrow keys).

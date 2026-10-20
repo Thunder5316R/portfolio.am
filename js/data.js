@@ -42,8 +42,29 @@ window.ROUTES = [
    problem / constraint / decision : the case-study row
    proof      : only measured numbers — leave [] if nothing was measured
    live / github : links ("" hides). With neither, the stage offers "Request demo".
+   page       : a separate case-study page (e.g. "case-study.html") — the card links there
+   featured   : true → full-width card at the top of the grid
+   phones     : [before, after] screenshot paths for the "phones" still (skeleton shows until the files exist)
    ========================================================== */
 window.PROJECTS = [
+  {
+    // Full case study on its own page (case-study.html). Cards with `page` link there instead of opening the stage.
+    slug: "client-portal-app",
+    title: "Client Portal App Redesign",
+    short: "Redesigned and rebuilt a company-formation agency's iPhone app in Flutter, modernising the look while keeping every function of the old app.",
+    desc: "Redesigned and rebuilt a company-formation agency's iPhone app in Flutter, modernising the look while keeping every function of the old app.",
+    tags: ["Flutter", "UI/UX", "Design System", "iOS"],
+    category: ["professional"],
+    badge: "Mobile · Client work",
+    note: "Client work · name withheld",
+    page: "case-study.html",
+    featured: true,
+    still: "phones",
+    phones: ["assets/case-study/before.png", "assets/case-study/after.png"],
+    image: "",
+    live: "",
+    github: ""
+  },
   {
     slug: "blood-bank",
     title: "Blood Bank Website",

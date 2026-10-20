@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client Portal App Redesign — Case study · Asiful Mowla</title>
+  <meta name="description" content="Case study: redesigned and rebuilt a company-formation agency's iPhone app in Flutter, modernising the look while keeping every function of the old app.">
+  <meta name="author" content="Asiful Mowla">
+  <meta name="theme-color" content="#0c0d10">
+  <link rel="canonical" href="https://thunder5316r.github.io/portfolio.am/case-study.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asiful Mowla">
+  <meta property="og:url" content="https://thunder5316r.github.io/portfolio.am/case-study.html">
+  <meta property="og:title" content="Client Portal App Redesign — Case study">
+  <meta property="og:description" content="Redesigned and rebuilt a company-formation agency's iPhone app in Flutter, modernising the look while keeping every function of the old app.">
+  <meta property="og:image" content="https://thunder5316r.github.io/portfolio.am/assets/og-image.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230c0d10'/><text x='50%' y='56%' text-anchor='middle' dominant-baseline='middle' font-family='Arial' font-weight='700' font-size='30' fill='%23c6ff3d'>AM</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <link href="css/case-study.css" rel="stylesheet">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body class="cs-page">
+  <div class="cs-glow" aria-hidden="true"></div>
+  <div class="noise"></div>
+
+  <!-- NAV (same as the home page; links point back to it) -->
+  <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">AM<span class="accent">.</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Toggle navigation">
+        <span class="toggler-line"></span><span class="toggler-line"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav mx-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html#about"><span class="mono">01</span> <span data-i18n="about">About</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#skills"><span class="mono">02</span> <span data-i18n="skills">Skills</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#services"><span class="mono">03</span> <span data-i18n="services">Services</span></a></li>
+          <li class="nav-item"><a class="nav-link active" href="index.html#projects"><span class="mono">04</span> <span data-i18n="projects">Projects</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#journey"><span class="mono">05</span> <span data-i18n="journey">Journey</span></a></li>
+          <li class="nav-item"><a class="nav-link" href="index.html#contact"><span class="mono">06</span> <span data-i18n="contact">Contact</span></a></li>
+        </ul>
+        <div class="nav-tools">
+          <div class="lang-toggle mono" role="group" aria-label="Interface language">
+            <button type="button" data-lang="en" class="active" aria-pressed="true">EN</button>
+            <button type="button" data-lang="bn" aria-pressed="false" lang="bn">বাং</button>
+          </div>
+          <a href="index.html#contact" class="btn btn-accent btn-sm"><span data-i18n="hire">Hire me</span> <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <!-- HERO -->
+    <header class="cs-hero">
+      <div class="container">
+        <a class="cs-back mono" href="index.html#projects"><i class="bi bi-arrow-left"></i> <span data-i18n="allprojects">All projects</span></a>
+        <div class="row g-5 align-items-center">
+          <div class="col-lg-7">
+            <p class="cs-kicker mono">Case study · Client work · Mobile</p>
+            <h1 class="cs-title">Client Portal App Redesign<span class="accent">.</span></h1>
+            <p class="cs-lead">Redesigned and rebuilt a company-formation agency's iPhone app in Flutter, modernising the look while keeping every function of the old app.</p>
+            <div class="tag-row mono cs-tags"><span>Flutter</span><span>UI/UX</span><span>Design System</span><span>iOS</span></div>
+            <dl class="cs-facts">
+              <div><dt class="mono">Client</dt><dd>Company-formation agency <span class="text-muted-2">(name withheld)</span></dd></div>
+              <div><dt class="mono">My role</dt><dd>Full-stack / mobile developer</dd></div>
+              <div><dt class="mono">Team</dt><dd>Two people</dd></div>
+              <div><dt class="mono">Built with</dt><dd>Flutter</dd></div>
+              <div><dt class="mono">Tested on</dt><dd>iOS simulator</dd></div>
+              <div><dt class="mono">Status</dt><dd>Handed over for QA &amp; production</dd></div>
+            </dl>
+          </div>
+          <div class="col-lg-5">
+            <!-- Screen recording: assets/case-study/walkthrough.mp4 -->
+            <figure class="cs-video">
+              <div class="iphone">
+                <div class="iphone-screen shot" id="walkthrough">
+                  <div class="ph" data-ph="video" aria-hidden="true"></div>
+                  <video muted loop playsinline preload="none" aria-label="Short screen recording of the redesigned app">
+                    <source src="assets/case-study/walkthrough.mp4" type="video/mp4">
+                  </video>
+                  <span class="shot-label mono">assets/case-study/walkthrough.mp4</span>
+                </div>
+              </div>
+              <figcaption class="mono"><i class="bi bi-record-circle"></i> Screen recording · the redesign</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- BEFORE / AFTER -->
+    <section class="cs-section cs-section--ba" aria-labelledby="baTitle">
+      <div class="container">
+        <div class="section-label mono cs-reveal">Before → After</div>
+        <h2 class="section-title cs-reveal" id="baTitle">Same content, same functions, same logo — <span class="accent">a new look</span>.</h2>
+        <div class="ba cs-ba cs-reveal">
+          <figure class="ba-phone ba-phone--before">
+            <div class="iphone"><div class="iphone-screen shot">
+              <div class="ph ph--before" data-ph="before" aria-hidden="true"></div>
+              <img src="assets/case-study/before.png" alt="The original app (before the redesign)" loading="lazy" decoding="async">
+              <span class="shot-label mono">assets/case-study/before.png</span>
+            </div></div>
+            <figcaption class="mono">Before · original app</figcaption>
+          </figure>
+          <div class="ba-arrow mono" aria-hidden="true"><span>Flutter rebuild</span><i class="bi bi-arrow-right"></i></div>
+          <figure class="ba-phone ba-phone--after">
+            <div class="iphone"><div class="iphone-screen shot">
+              <div class="ph ph--after" data-ph="after" aria-hidden="true"></div>
+              <img src="assets/case-study/after.png" alt="The same screen in the Flutter redesign" loading="lazy" decoding="async">
+              <span class="shot-label mono">assets/case-study/after.png</span>
+            </div></div>
+            <figcaption class="mono">After · Flutter redesign</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 CONTEXT · 02 ROLE -->
+    <section class="cs-section" aria-label="Context and role">
+      <div class="container">
+        <div class="row g-5">
+          <div class="col-lg-6 cs-reveal">
+            <div class="section-label mono">01 / Context</div>
+            <h2 class="cs-h2">A dated app, used mostly on iPhone.</h2>
+            <p class="lead-text">The client is a company-formation agency, and its customers use the agency's client portal app. The app's design had become dated.</p>
+            <p class="lead-text">Most of the client's customers use iPhone, so the redesign was built and tested for iOS.</p>
+          </div>
+          <div class="col-lg-6 cs-reveal">
+            <div class="section-label mono">02 / My role</div>
+            <h2 class="cs-h2">Full-stack / mobile developer in a two-person team.</h2>
+            <p class="lead-text">I built the redesign in <strong>Flutter</strong> and tested it on the <strong>iOS simulator</strong>.</p>
+            <ul class="cs-role mono">
+              <li><i class="bi bi-people"></i> Two-person team</li>
+              <li><i class="bi bi-phone"></i> Flutter build</li>
+              <li><i class="bi bi-apple"></i> Tested on the iOS simulator</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 CONSTRAINTS -->
+    <section class="cs-section" aria-labelledby="conTitle">
+      <div class="container">
+        <div class="section-label mono cs-reveal">03 / Constraints</div>
+        <h2 class="section-title cs-reveal" id="conTitle">A new look — with the same content, logo, brand and functions.</h2>
+        <div class="row g-4">
+          <div class="col-md-6 col-lg-3 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-file-earmark-text"></i></div>
+              <h3>No content added or removed</h3>
+              <p>Every piece of content in the old app stays in the new one — nothing new, nothing cut.</p>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-badge-tm"></i></div>
+              <h3>Client logo unchanged</h3>
+              <p>The client's logo is used exactly as it was.</p>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-palette"></i></div>
+              <h3>Green + gold brand kept</h3>
+              <p>The new design works inside the client's existing green and gold brand.</p>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-3 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-check2-all"></i></div>
+              <h3>Every function preserved</h3>
+              <p>Everything a customer could do in the old app still has to work in the new one.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 PROCESS -->
+    <section class="cs-section" aria-labelledby="procTitle">
+      <div class="container">
+        <div class="section-label mono cs-reveal">04 / Process</div>
+        <h2 class="section-title cs-reveal" id="procTitle">From audit to <span class="accent">Flutter build</span>.</h2>
+        <ol class="cs-steps">
+          <li class="cs-step cs-reveal">
+            <span class="cs-step-num mono">01</span>
+            <h3>Mobile audit</h3>
+            <p>Started with an audit of the existing app on mobile.</p>
+          </li>
+          <li class="cs-step cs-reveal">
+            <span class="cs-step-num mono">02</span>
+            <h3>Three design directions</h3>
+            <p>Explored three different directions for the new look.</p>
+            <div class="cs-dirs" aria-hidden="true"><i></i><i class="on"></i><i></i></div>
+          </li>
+          <li class="cs-step cs-reveal">
+            <span class="cs-step-num mono">03</span>
+            <h3>Design system</h3>
+            <p>Grew the chosen direction into a full design system, with spacing based on the Fibonacci sequence.</p>
+            <div class="cs-fib" aria-hidden="true"><i style="--f:1"></i><i style="--f:2"></i><i style="--f:3"></i><i style="--f:5"></i><i style="--f:8"></i><i style="--f:13"></i></div>
+          </li>
+          <li class="cs-step cs-reveal">
+            <span class="cs-step-num mono">04</span>
+            <h3>Flutter build</h3>
+            <p>Built the redesigned app in Flutter and tested it on the iOS simulator.</p>
+          </li>
+        </ol>
+
+        <!-- Design system: assets/case-study/design-system.png -->
+        <figure class="cs-ds cs-reveal">
+          <div class="shot ds-shot">
+            <div class="ds-ph" aria-hidden="true">
+              <div class="ds-col">
+                <span class="ds-k mono">colour</span>
+                <div class="ds-sw"><i></i><i></i><i></i><i></i><i></i></div>
+                <span class="ds-k mono">type</span>
+                <div class="ds-type"><b>Aa</b><em class="w70"></em><em class="w55"></em><em class="w40"></em></div>
+              </div>
+              <div class="ds-col">
+                <span class="ds-k mono">spacing · fibonacci</span>
+                <div class="ds-space"><i style="--f:1"></i><i style="--f:2"></i><i style="--f:3"></i><i style="--f:5"></i><i style="--f:8"></i><i style="--f:13"></i></div>
+                <span class="ds-k mono">components</span>
+                <div class="ds-comp"><i class="pill"></i><i class="pill ghost"></i><i class="card"></i><i class="field"></i></div>
+              </div>
+            </div>
+            <img src="assets/case-study/design-system.png" alt="The design system: the chosen direction grown into a full system with Fibonacci spacing" loading="lazy" decoding="async">
+            <span class="shot-label mono">assets/case-study/design-system.png</span>
+          </div>
+          <figcaption class="mono">The design system — the chosen direction, grown into a full system with Fibonacci spacing.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 05 TURNING POINT -->
+    <section class="cs-section" aria-labelledby="turnTitle">
+      <div class="container">
+        <div class="section-label mono cs-reveal">05 / Turning point</div>
+        <h2 class="section-title cs-reveal" id="turnTitle">When the redesign lost things the old app had.</h2>
+        <div class="cs-turn cs-reveal">
+          <ol class="cs-beats">
+            <li>
+              <span class="cs-beat-icon"><i class="bi bi-chat-left-text"></i></span>
+              <div><span class="mono cs-beat-k">Client feedback</span><p>The client's feedback showed that parts of the old app's navigation, and some of its functions, had been lost in the redesign.</p></div>
+            </li>
+            <li>
+              <span class="cs-beat-icon"><i class="bi bi-list-check"></i></span>
+              <div><span class="mono cs-beat-k">Full audit</span><p>I ran a full audit of the new app against the old one.</p></div>
+            </li>
+            <li>
+              <span class="cs-beat-icon"><i class="bi bi-signpost-split"></i></span>
+              <div><span class="mono cs-beat-k">My rule</span><p>It left me with one rule I now work by:</p></div>
+            </li>
+          </ol>
+          <blockquote class="cs-rule">
+            <p><span class="accent">Functionality first,</span> design second.</p>
+          </blockquote>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 CRAFT DETAILS -->
+    <section class="cs-section" aria-labelledby="craftTitle">
+      <div class="container">
+        <div class="section-label mono cs-reveal">06 / Craft details</div>
+        <h2 class="section-title cs-reveal" id="craftTitle">The small things that make it <span class="accent">feel finished</span>.</h2>
+        <div class="row g-4">
+          <div class="col-lg-4 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-ui-checks"></i></div>
+              <h3>An embedded web form, restyled in the app</h3>
+              <p>One part of the app embeds a web form. I restyled it from inside the app to match the new design — without changing the client's server.</p>
+            </div>
+          </div>
+          <div class="col-lg-4 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-credit-card-2-front"></i></div>
+              <h3>Payment page: total and gateway cards</h3>
+              <p>A clear total on the payment page, and the payment gateway cards aligned to one layout.</p>
+            </div>
+          </div>
+          <div class="col-lg-4 cs-reveal">
+            <div class="cs-card">
+              <div class="service-icon"><i class="bi bi-rulers"></i></div>
+              <h3>Small spacing details</h3>
+              <p>The gaps, paddings and alignments between elements — the details that decide whether a screen looks finished.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screenshots: assets/case-study/screen-1.png … screen-4.png (edit the captions to match) -->
+        <div class="cs-screens cs-reveal" role="list">
+          <figure class="cs-screen" role="listitem">
+            <div class="iphone"><div class="iphone-screen shot">
+              <div class="ph" data-ph="form" aria-hidden="true"></div>
+              <img src="assets/case-study/screen-1.png" alt="The embedded web form, restyled inside the app" loading="lazy" decoding="async">
+              <span class="shot-label mono">assets/case-study/screen-1.png</span>
+            </div></div>
+            <figcaption class="mono">Restyled web form</figcaption>
+          </figure>
+          <figure class="cs-screen" role="listitem">
+            <div class="iphone"><div class="iphone-screen shot">
+              <div class="ph" data-ph="pay" aria-hidden="true"></div>
+              <img src="assets/case-study/screen-2.png" alt="The payment page with the total and the gateway cards" loading="lazy" decoding="async">
+              <span class="shot-label mono">assets/case-study/screen-2.png</span>
+            </div></div>
+            <figcaption class="mono">Payment page</figcaption>
+          </figure>
+          <figure class="cs-screen" role="listitem">
+            <div class="iphone"><div class="iphone-screen shot">
+              <div class="ph" data-ph="screen" aria-hidden="true"></div>
+              <img src="assets/case-study/screen-3.png" alt="A screen from the redesign showing the spacing details" loading="lazy" decoding="async">
+              <span class="shot-label mono">assets/case-study/screen-3.png</span>
+            </div></div>
+            <figcaption class="mono">Spacing details</figcaption>
+          </figure>
+          <figure class="cs-screen" role="listitem">
+            <div class="iphone"><div class="iphone-screen shot">
+              <div class="ph" data-ph="screen" aria-hidden="true"></div>
+              <img src="assets/case-study/screen-4.png" alt="Another screen from the redesigned app" loading="lazy" decoding="async">
+              <span class="shot-label mono">assets/case-study/screen-4.png</span>
+            </div></div>
+            <figcaption class="mono">Redesigned screen</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 OUTCOME -->
+    <section class="cs-section" aria-labelledby="outTitle">
+      <div class="container">
+        <div class="section-label mono cs-reveal">07 / Outcome</div>
+        <div class="cs-outcome cs-reveal">
+          <div class="cs-outcome-icon"><i class="bi bi-box-arrow-in-right"></i></div>
+          <div>
+            <h2 class="cs-h2" id="outTitle">Handed over to the client's development team for QA and production.</h2>
+            <p class="lead-text mb-0">The redesign — new look, same content and every function of the old app — went to the client's developers to test and take to production.</p>
+          </div>
+        </div>
+        <div class="cs-next cs-reveal">
+          <a href="index.html#projects" class="btn btn-ghost btn-lg"><i class="bi bi-arrow-left"></i> <span data-i18n="allprojects">All projects</span></a>
+          <a href="index.html#contact" class="btn btn-accent btn-lg">Discuss a project <i class="bi bi-arrow-right"></i></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div class="mono">© <span id="year"></span> Asiful Mowla. All rights reserved.</div>
+      <div class="footer-social">
+        <a href="https://github.com/Thunder5316R" target="_blank" rel="noopener" aria-label="GitHub"><i class="bi bi-github"></i></a>
+        <a href="https://www.facebook.com/asiful.mowla.799304" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+        <a href="https://wa.me/8801745513701" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+        <a href="mailto:asifulmowla231@gmail.com" aria-label="Email"><i class="bi bi-envelope"></i></a>
+      </div>
+      <a href="#top" class="back-top mono"><span data-i18n="top">Back to top</span> <i class="bi bi-arrow-up"></i></a>
+    </div>
+  </footer>
+
+  <!-- No Three.js or GSAP on this page: it stays light and fast -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="js/chrome.js" defer></script>
+  <script src="js/case-study.js" defer></script>
+</body>
+</html>
