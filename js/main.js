@@ -505,7 +505,7 @@
   function requestDemo(slug) {
     const p = PROJECTS.find((x) => x.slug === slug);
     closeStage();
-    const chip = p && /blood/i.test(p.title) ? "AI search" : p && /library/i.test(p.title) ? "Admin panel" : null;
+    const chip = p && /blood/i.test(p.title) ? "Smart Match" : p && /library/i.test(p.title) ? "Admin panel" : null;
     if (chip) { const b = $(`#briefChips [data-chip="${chip}"]`); if (b) b.setAttribute("aria-pressed", "true"); }
     const msg = $("#cMsg"); if (msg) msg.value = `Demo request: ${p ? p.title : slug}` + (msg.value.trim() ? "\n" + msg.value : "");
     updateBrief();
@@ -601,7 +601,7 @@
     const el = $("#tagSphere");
     if (!el) return;
     const tags = ["HTML5", "CSS3", "JavaScript", "React", "Tailwind", "PHP", "Laravel", "MySQL", "SQL", "Bootstrap", "jQuery", "REST API",
-      "OpenAI API", "Git", "GitHub", "Blade", "Eloquent", "JSON", "AJAX", "MVC", "XAMPP", "VS Code", "Composer", "MS Access", "Responsive", "OOP"];
+      "OpenAI API", "Claude API", "Pest", "Git", "GitHub", "Blade", "Eloquent", "JSON", "AJAX", "MVC", "XAMPP", "VS Code", "Composer", "MS Access", "Responsive", "OOP"];
     const highlight = ["Laravel", "PHP", "JavaScript", "MySQL", "React", "Tailwind"];
     const spans = tags.map((t) => { const s = document.createElement("span"); s.textContent = t; if (highlight.includes(t)) s.classList.add("hl"); el.appendChild(s); return s; });
     const n = tags.length;
