@@ -137,7 +137,7 @@
 
 /* outcome */
 .cs-outcome { display: flex; gap: 1.6rem; align-items: flex-start; padding: clamp(1.5rem, 4vw, 2.6rem); border: 1px solid var(--line-2); border-radius: 22px; background: var(--card); }
-.cs-outcome-icon { flex: 0 0 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 1.6rem; color: #0c0d10; background: var(--accent); }
+.cs-outcome-icon { flex: 0 0 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; font-size: 1.6rem; color: #0d1117; background: var(--accent); }
 .cs-outcome .cs-h2 { margin-bottom: .8rem; }
 @media (max-width: 575px) { .cs-outcome { flex-direction: column; } }
 .cs-next { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; margin-top: 2.4rem; }

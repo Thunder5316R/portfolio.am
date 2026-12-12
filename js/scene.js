@@ -22,10 +22,10 @@ try {
 if (renderer) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setClearColor(0x0c0d10, 1);
+  renderer.setClearColor(0x0d1117, 1);
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x0c0d10, 10, 26);
+  scene.fog = new THREE.Fog(0x0d1117, 10, 26);
   const FOV = 45, CAM_Z = 8;
   const camera = new THREE.PerspectiveCamera(FOV, window.innerWidth / window.innerHeight, 0.1, 100);
   camera.position.set(0, 0, CAM_Z);
@@ -34,8 +34,8 @@ if (renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-  const ACCENT = new THREE.Color("#c6ff3d");
-  const VIOLET = new THREE.Color("#7c5cff");
+  const ACCENT = new THREE.Color("#5b8cff");
+  const VIOLET = new THREE.Color("#94a3b8");
   const { clamp, lerp } = THREE.MathUtils;
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
   const easeBack = (x) => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
@@ -189,7 +189,7 @@ if (renderer) {
     for (let x = -1; x <= 1; x++) for (let y = -1; y <= 1; y++) for (let z = -1; z <= 1; z++) {
       const accent = (x + y + z + 3) % 4 === 0;
       const m = new THREE.Mesh(geo, accent ? new THREE.MeshPhysicalMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.35, metalness: 0.2, roughness: 0.35 }) : darkChrome);
-      m.add(new THREE.LineSegments(edges, edgeMat(accent ? 0x0c0d10 : 0x8b93a1, 0.35)));
+      m.add(new THREE.LineSegments(edges, edgeMat(accent ? 0x0d1117 : 0x8b93a1, 0.35)));
       m.userData = {
         home: new THREE.Vector3(x, y, z).multiplyScalar(0.47),
         away: new THREE.Vector3().randomDirection().multiplyScalar(3 + Math.random() * 2),
@@ -268,34 +268,7 @@ if (renderer) {
     p.wire.rotation.y = -s.t * 0.1;
   });
 
-  // 05 JOURNEY — a double helix that draws itself as you scroll down the timeline
-  piece("journey", { x: 0.8, yPx: 460, xm: 0.86, ymPx: 30, scale: 1, scaleM: 0.45 }, (g, p) => {
-    p.beads = []; const N = 64, H = 4.2;
-    const geo = new THREE.SphereGeometry(0.075, 12, 12);
-    for (let i = 0; i < N; i++) {
-      const u = i / (N - 1);
-      [0, Math.PI].forEach((off, strand) => {
-        const b = new THREE.Mesh(geo, strand ? chrome : new THREE.MeshBasicMaterial({ color: ACCENT }));
-        b.userData = { u, off, strand }; g.add(b); p.beads.push(b);
-      });
-      if (i % 4 === 0) {
-        const rung = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.3, 6), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
-        rung.rotation.z = Math.PI / 2; rung.userData = { u, rung: true }; g.add(rung); p.beads.push(rung);
-      }
-    }
-    p.H = H;
-  }, (p, s) => {
-    const drawn = s.enter * 0.35 + s.prog * 0.75;                      // draws in, then keeps growing as you scroll
-    const spin = s.t * 0.4 + s.prog * 4 + s.spin;
-    p.beads.forEach((b) => {
-      const { u } = b.userData;
-      const vis = clamp((drawn - u) / 0.08, 0, 1);
-      const y = p.H / 2 - u * p.H, a = u * Math.PI * 4 + spin;
-      if (b.userData.rung) { b.position.set(0, y, 0); b.rotation.y = -a; }
-      else b.position.set(Math.cos(a + b.userData.off) * 0.65, y, Math.sin(a + b.userData.off) * 0.65);
-      b.scale.setScalar(Math.max(vis, 0.001));
-    });
-  });
+  // 05 JOURNEY: no set piece, so the Projects knot above it has room.
 
   // 06 CONTACT — a radio signal: rings pulse outward, a paper plane circles in
   piece("contact", { x: 0.74, yPx: 110, fromBottom: true, xm: 0.3, ymPx: -20, scale: 0.8, scaleM: 0.5 }, (g, p) => {
@@ -306,7 +279,7 @@ if (renderer) {
     }
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.16, 24, 24), chrome); g.add(dot, makeGlow(ACCENT, 1.2, 0.4));
     p.plane = new THREE.Mesh(new THREE.TetrahedronGeometry(0.28), new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.6, roughness: 0.25, envMapIntensity: 1 }));
-    p.plane.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.TetrahedronGeometry(0.28)), edgeMat(0x0c0d10, 0.5)));
+    p.plane.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.TetrahedronGeometry(0.28)), edgeMat(0x0d1117, 0.5)));
     g.add(p.plane);
   }, (p, s) => {
     p.rings.forEach((r, i) => {
