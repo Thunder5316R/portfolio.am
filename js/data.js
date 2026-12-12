@@ -57,11 +57,11 @@ window.PROJECTS = [
     tags: ["Flutter", "UI/UX", "Design System", "iOS"],
     category: ["professional"],
     badge: "Mobile · Client work",
-    note: "Client work · name withheld",
+    note: "Client work · live on Google Play",
     page: "case-study.html",
     featured: true,
     still: "phones",
-    phones: ["assets/case-study/before.png", "assets/case-study/after.png"],
+    phones: ["assets/case-study/before.jpg", "assets/case-study/after.jpg"],
     image: "",
     live: "",
     github: ""
