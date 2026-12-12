@@ -12,15 +12,24 @@ const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").match
 const isTouch = window.matchMedia("(hover: none)").matches;
 const isMobile = () => window.innerWidth < 992;
 
+/* ---------- Performance budget ----------
+   Phones and low-end laptops get fewer particles, a lower pixel ratio and no MSAA.
+   If frames still run slow, the renderer drops its resolution on the fly (see loop). */
+const LOW_END = window.innerWidth < 768
+  || (navigator.hardwareConcurrency || 8) <= 4
+  || (navigator.deviceMemory || 8) <= 4;
+const MAX_DPR = LOW_END ? 1.25 : 1.75;
+let dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !LOW_END && dpr < 1.5, alpha: true, powerPreference: "high-performance" });
 } catch (e) {
   console.warn("WebGL not available", e);
 }
 
 if (renderer) {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x0d1117, 1);
 
@@ -297,14 +306,15 @@ if (renderer) {
   /* ---------- Floating wireframe shapes ---------- */
   const floaters = [];
   const shapeGeos = [new THREE.OctahedronGeometry(0.35), new THREE.TorusGeometry(0.28, 0.09, 12, 32), new THREE.BoxGeometry(0.4, 0.4, 0.4), new THREE.TetrahedronGeometry(0.38), new THREE.IcosahedronGeometry(0.3)];
-  for (let i = 0; i < 18; i++) {
+  const FLOATERS = LOW_END ? 7 : 12;
+  for (let i = 0; i < FLOATERS; i++) {
     const m = new THREE.Mesh(shapeGeos[i % shapeGeos.length], new THREE.MeshBasicMaterial({ color: i % 3 === 0 ? ACCENT : i % 3 === 1 ? VIOLET : 0xffffff, wireframe: true, transparent: true, opacity: 0.3 }));
     m.userData = { speed: 0.2 + Math.random() * 0.5, offset: Math.random() * Math.PI * 2, u: Math.random(), x: (Math.random() - 0.5) * 16, z: -3 - Math.random() * 6 };
     scene.add(m); floaters.push(m);
   }
 
   /* ---------- Particle field ---------- */
-  const COUNT = window.innerWidth < 768 ? 1600 : 3600;
+  const COUNT = LOW_END ? 900 : 2200;
   const positions = new Float32Array(COUNT * 3), colors = new Float32Array(COUNT * 3);
   const white = new THREE.Color(0xffffff);
   for (let i = 0; i < COUNT; i++) {
@@ -379,7 +389,7 @@ if (renderer) {
   let stillFrames = 0, lastRenderedScroll = -1;
 
   const clock = new THREE.Clock();
-  let running = true;
+  let running = true, frameTime = 1 / 60, frameCount = 0;
   document.addEventListener("visibilitychange", () => { running = !document.hidden; if (running) { clock.getDelta(); loop(); } });
 
   function loop() {
@@ -511,6 +521,13 @@ if (renderer) {
       lastRenderedScroll = scrollY;
     }
     renderer.render(scene, camera);
+    if (!canvas.classList.contains("is-ready")) canvas.classList.add("is-ready");   // fade the 3D in once the first frame exists
+
+    // Adaptive resolution: if the last ~60 frames averaged under ~40 fps, render at a lower pixel ratio.
+    frameTime += (dt - frameTime) * 0.05;
+    if (++frameCount > 90 && frameTime > 0.025 && dpr > 1) {
+      dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); frameCount = 0;
+    }
     requestAnimationFrame(loop);
   }
   loop();

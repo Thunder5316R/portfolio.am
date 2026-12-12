@@ -48,9 +48,12 @@
       startTyping();
     }, 350);
   }
-  if (document.readyState === "complete") finishLoading();
-  else window.addEventListener("load", finishLoading);
-  setTimeout(finishLoading, 5000);
+  // Don't wait for the 3D library (window "load"): show the page as soon as the HTML and fonts are ready.
+  // The 3D scene fades in by itself when it is ready.
+  const ready = () => (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(finishLoading);
+  if (document.readyState !== "loading") ready();
+  else document.addEventListener("DOMContentLoaded", ready);
+  setTimeout(finishLoading, 1800);
 
   /* ---------- Navbar section spy (EN/BN + scroll state live in chrome.js) ---------- */
   const sections = $$("main section[id]");
