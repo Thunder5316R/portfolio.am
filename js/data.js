@@ -27,6 +27,9 @@ window.ROUTES = [
   { project: "lpi-library", file: "routes/web.php",
     code: "Route::get('/fines', [FineController::class, 'index'])->middleware('auth');",
     note: "// a student sees their own fines · admin sees the ledger" },
+  { project: "evriskon", file: "routes/web.php",
+    code: "Route::post('audits', [AuditController::class, 'store'])->middleware('throttle:audits');",
+    note: "// address checked → crawl queued → scored report" },
   { project: "shan", file: "routes/web.php",
     code: "Route::get('/products/{category}', [ProductController::class, 'browse']);",
     note: "// leather goods · filter by category · sort by newest" }
@@ -110,6 +113,30 @@ window.PROJECTS = [
     proof: [
       { value: "89", label: "automated tests passing" },
       { value: "3", label: "newsroom roles" }
+    ],
+    live: "",
+    github: ""
+  },
+  {
+    slug: "evriskon",
+    title: "Evriskon — Website Audit Platform",
+    short: "Crawls a client's website and turns what is broken into a scored report an agency can send.",
+    desc: "A website audit platform for agencies in Laravel 13. It crawls a site in background jobs, checks links, images, titles and descriptions, groups repeated problems into one issue with every affected page, and gives each finding a confidence level and its evidence. Agencies work in organizations with team roles, clients, restricted client logins and plan limits, and every completed audit has a PDF report.",
+    tags: ["Laravel 13", "PHP 8.3", "MySQL", "Queues", "PHPUnit", "Playwright"],
+    category: ["laravel"],
+    badge: "Full Stack · SaaS",
+    role: "Design · full-stack build",
+    year: "2026",
+    image: "assets/projects/evriskon.jpg",
+    still: "",
+    stack: ["Blade", "Laravel 13", "Queue workers", "MySQL"],
+    flow: "POST /audits → URL safety check → queued crawl → six checks → grouped findings → health score + PDF",
+    problem: "Agencies find out about broken links and missing page details when the client does, and most audit tools bury ten real problems under hundreds of repeats.",
+    constraint: "A crawler fetches addresses that strangers type in, so it must never reach private networks; and one organization must never see another's audits.",
+    decision: "Validate and pin every address before each request, count a repeated problem once with its affected pages, mark uncertain findings for review instead of guessing, and scope every query to the signed-in organization on the server.",
+    proof: [
+      { value: "275", label: "automated tests passing" },
+      { value: "6", label: "audit checks per page" }
     ],
     live: "",
     github: ""
