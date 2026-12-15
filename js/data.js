@@ -91,6 +91,30 @@ window.PROJECTS = [
     github: ""
   },
   {
+    slug: "samyabadi",
+    title: "Samyabadi — Bangla News Platform",
+    short: "A newspaper site where AI drafts the story and an editor makes every publishing decision.",
+    desc: "A complete Bangla news platform in Laravel 12: a fast public site, a newsroom with two-step login and Reporter → Editor → Admin publishing, and an AI research desk that reads several news sources, cross-checks the facts and files original drafts for an editor to approve. It also has scheduled publishing, revisions, e-paper, managed ad slots, auto photocards, a token API and signed webhooks.",
+    tags: ["Laravel 12", "PHP 8.2", "MySQL", "Tailwind", "Claude API", "PHPUnit"],
+    category: ["laravel"],
+    badge: "Full Stack · AI",
+    role: "Design · full-stack build",
+    year: "2026",
+    image: "assets/projects/samyabadi.jpg",
+    still: "",
+    stack: ["Blade + Tailwind", "Laravel 12", "MySQL", "Claude API"],
+    flow: "feeds + sitemaps → same story in 2+ sources → AI report with evidence → draft → editor publishes",
+    problem: "A small newsroom can't follow every outlet all day, and copying other sites' articles is neither original nor safe.",
+    constraint: "Security came first, nothing may publish without a human, and the AI must not invent facts or reuse a source's wording.",
+    decision: "Keep the AI on research: it lists key facts per source, conflicts and warnings, a word-level copy check flags reused phrasing, and the output is only ever a draft. The newsroom sits behind TOTP two-step login, role policies and an append-only security log.",
+    proof: [
+      { value: "89", label: "automated tests passing" },
+      { value: "3", label: "newsroom roles" }
+    ],
+    live: "",
+    github: ""
+  },
+  {
     slug: "shan",
     title: "Shan E-commerce",
     short: "Storefront for a Bangladeshi leather goods brand.",
